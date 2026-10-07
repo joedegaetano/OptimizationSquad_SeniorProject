@@ -48,3 +48,35 @@
     background-color: #e7e7e7;
     transform: scale(1.03);
 }
+.user-status {
+    position: absolute;
+    top: 25px;
+    right: 30px;
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.points {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.avatar-placeholder {
+    width: 65px;
+    height: 65px;
+
+    border-radius: 50%;
+    border: 3px solid #333;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #ddd;
+    color: #555;
+
+    font-size: 28px;
+    font-weight: bold;
+}

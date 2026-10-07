@@ -22,6 +22,15 @@ function Menu() {
                     Shop
                 </button>
             </div>
+            <div className="user-status">
+                <div className="points">
+                    ⭐ 0 Points
+                </div>
+
+                <div className="avatar-placeholder">
+                    ?
+                </div>
+            </div>
         </main>
     )
 }
