@@ -1,9 +1,20 @@
-import './Shop.css'
+import './Shop.css';
+import { useNavigate } from "react-router-dom";
+import backBtn from "../../assets/button_back.png";
 
-function Shop() {
+export default function Shop() {
+    const navigate = useNavigate();
+
     return (
-    <h1>Shop Page</h1>
+        <div>
+            <div className="back-button">
+                <button 
+                onClick={() => navigate(-1)}>
+                    <img src={backBtn} width="150"></img>
+                </button>
+            </div>
+
+            <h1>Shop Page</h1>
+        </div>
     );
 }
-
-export default Shop
