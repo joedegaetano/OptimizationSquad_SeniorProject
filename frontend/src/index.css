@@ -55,7 +55,7 @@ body {
 }
 
 #root {
-  width: 1126px;
+  /* width: 1126px; */
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
@@ -93,6 +93,17 @@ h2 {
 }
 p {
   margin: 0;
+}
+
+.back-button {
+    cursor: pointer;
+    image-rendering: pixelated;
+    width: 50px;
+    padding: 25px;
+}
+
+.back-button:hover {
+    transform: scale(1.05);
 }
 
 code,
