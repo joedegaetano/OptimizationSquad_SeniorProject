@@ -95,6 +95,28 @@ p {
   margin: 0;
 }
 
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 11px;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.account button {
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.account button:hover {
+  filter: drop-shadow(0 0 8px #fff8);
+}
+
 .back-button {
     cursor: pointer;
     image-rendering: pixelated;
@@ -119,4 +141,17 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+.credits {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 30px;
+}
+
+.credits svg {
+  width: 42px;  
+  height: 58px;
 }
