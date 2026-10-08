@@ -1,28 +1,35 @@
 import './Menu.css'
 import { useNavigate } from "react-router-dom";
+import leaderboardBtn from "../../assets/button_leaderboard.png";
+import profileBtn from "../../assets/button_profile.png";
+import shopBtn from "../../assets/button_shop.png";
+import startBtn from "../../assets/button_start.png";
 
 const menuItems = [
-    "Start Operation to Mars", 
-    "Leaderboard", 
-    "Profile", 
-    "Shop"
+    { 
+        image: startBtn,
+        route: "/Puzzle",
+        alt: "Start Operation to Mars"
+    },
+    {
+        image: leaderboardBtn,
+        route: "/Leaderboard",
+        alt: "Leaderboard"
+    },
+    {
+        image: profileBtn,
+        route: "/Profile",
+        alt: "Profile"
+    },
+    {
+        image: shopBtn,
+        route: "/Shop",
+        alt: "Shop"
+    }
 ];
-
-const routes = {
-    "Start Operation to Mars": "/Puzzle",
-    "Leaderboard": "/Leaderboard",
-    "Profile": "/Profile",
-    "Shop": "/Shop"
-};
 
 export default function Menu() {
     const navigate = useNavigate();
-
-    function selectMenu(item) {
-        if (routes[item]) {
-            navigate(routes[item]);
-        }
-    }
     
     return (
         <main className="menu-page">
@@ -30,8 +37,11 @@ export default function Menu() {
 
             <div className="menu-buttons">
                 {menuItems.map((item) => (
-                    <button className="menu-button" key={item} onClick= {() => selectMenu(item)}>
-                        {item}
+                    <button 
+                        className="menu-button" 
+                        key={item.alt} 
+                        onClick= {() => navigate(item.route)}>
+                        <img src={item.image}></img>
                     </button>
                 ))} 
 
