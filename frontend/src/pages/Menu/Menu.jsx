@@ -1,0 +1,85 @@
+import './Menu.css'
+import { useNavigate } from "react-router-dom";
+import leaderboardBtn from "../../assets/button_leaderboard.png";
+import profileBtn from "../../assets/button_profile.png";
+import shopBtn from "../../assets/button_shop.png";
+import startBtn from "../../assets/button_start.png";
+import pointGem from '../../assets/pointGem.gif';
+import default_profile_icon_darkmode from '../../assets/default_profile_icon_darkmode.png';
+import settings_gear_icon_darkmode from '../../assets/settings_gear_icon_darkmode.png';
+
+function DiamondIcon() {
+  return (
+    <img src={pointGem} alt="Point Gem" width="50" height="50"/>
+  );
+}
+
+function UserIcon() {
+  return (
+    <img src={default_profile_icon_darkmode} alt="Profile Icon" width="50" height="50"/>
+  );
+}
+
+function SettingsIcon() {
+  return (
+    <img src={settings_gear_icon_darkmode} alt="Settings Icon" width="50" height="50"/>
+  );
+}
+
+const menuItems = [
+    { 
+        image: startBtn,
+        route: "/Puzzle",
+        alt: "Start Operation to Mars"
+    },
+    {
+        image: leaderboardBtn,
+        route: "/Leaderboard",
+        alt: "Leaderboard"
+    },
+    {
+        image: profileBtn,
+        route: "/Profile",
+        alt: "Profile"
+    },
+    {
+        image: shopBtn,
+        route: "/Shop",
+        alt: "Shop"
+    }
+];
+
+export default function Menu() {
+    const navigate = useNavigate();
+    
+    return (
+        <main className="menu-page">
+            <div className="account">
+                <div className="credits" aria-label="points here">
+                    <DiamondIcon />
+                    <span>POINTS HERE</span>
+                </div>
+                <button aria-label="Open profile">
+                    <UserIcon />
+                </button>
+                <button aria-label="Open settings">
+                    <SettingsIcon />
+                </button>
+            </div>
+            
+            <h1 className="menu-title">LOOP &amp; LEARN C++</h1>
+
+            <div className="menu-buttons">
+                {menuItems.map((item) => (
+                    <button 
+                        className="menu-button" 
+                        key={item.alt} 
+                        onClick= {() => navigate(item.route)}>
+                        <img src={item.image}></img>
+                    </button>
+                ))} 
+
+            </div>
+        </main>
+    )
+}
