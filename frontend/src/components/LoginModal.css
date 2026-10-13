@@ -1,0 +1,52 @@
+.login-modal {
+    box-sizing: border-box;
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100svh - 32px);
+    overflow: auto;
+    padding: 32px;
+    border: 2px solid #caff75;
+    border-radius: 16px;
+    background: #252644;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 16px 60px #0008;
+}
+
+.login-modal::backdrop {
+    background: #000a;
+}
+
+.login-modal h2 {
+    color: #caff75;
+    margin-bottom: 20px;
+}
+
+.login-modal .login-notice {
+    margin: 20px 0;
+    color: #d3d3e5;
+}
+
+.login-modal button,
+.account .login-button {
+    width: auto;
+    height: auto;
+    padding: 12px 24px;
+    border: 2px solid #caff75;
+    border-radius: 8px;
+    background: #252644;
+    color: #caff75;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-modal button:focus-visible,
+.account .login-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+}
+
+.account .login-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
