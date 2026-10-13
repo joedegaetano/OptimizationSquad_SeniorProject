@@ -27,6 +27,12 @@ Backend health endpoint: `http://localhost:4000/api/health`
 
 Rate limiting is enabled for `/api/*` routes and can be configured with `RATE_LIMIT_WINDOW_MS` and `RATE_LIMIT_MAX_REQUESTS` in `backend/.env`.
 
+### 4) Setup Auth0 (account management)
+
+```bash
+npm install @auth0/auth0-react@2.x
+```
+
 ### 3) Start frontend
 
 ```bash
