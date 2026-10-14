@@ -5,8 +5,11 @@ import profileBtn from "../../assets/button_profile.png";
 import shopBtn from "../../assets/button_shop.png";
 import startBtn from "../../assets/button_start.png";
 import pointGem from '../../assets/pointGem.gif';
+import logoutBtn from "../../assets/button_logout.png";
+import loginBtn from "../../assets/button_login.png";
 import default_profile_icon_darkmode from '../../assets/default_profile_icon_darkmode.png';
 import settings_gear_icon_darkmode from '../../assets/settings_gear_icon_darkmode.png';
+import { useAuth0 } from '@auth0/auth0-react';
 
 function DiamondIcon() {
   return (
@@ -24,6 +27,28 @@ function SettingsIcon() {
   return (
     <img src={settings_gear_icon_darkmode} alt="Settings Icon" width="50" height="50"/>
   );
+}
+
+export function AuthButton() {
+    const { loginWithRedirect, logout, isAuthenticated, isLoading } = useAuth0();
+    const navigate = useNavigate();
+
+    if (isLoading) return null;
+
+    return isAuthenticated ? (
+        <>
+           <button
+                aria-label="Log out"
+                onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
+            >
+                <img src={logoutBtn} alt="Logout" width="250" height="100" />
+            </button>
+        </>
+    ) : (
+        <button aria-label="Log in" onClick={() => loginWithRedirect()}>
+            <img src={loginBtn} alt="Login" width="250" height="100" />
+        </button>
+    );
 }
 
 const menuItems = [
@@ -79,6 +104,9 @@ export default function Menu() {
                     </button>
                 ))} 
 
+            </div>
+            <div>
+                <AuthButton />
             </div>
         </main>
     )
