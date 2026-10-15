@@ -36,16 +36,17 @@ export function AuthButton() {
     if (isLoading) return null;
 
     return isAuthenticated ? (
-        <>
-           <button
-                aria-label="Log out"
-                onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
-            >
-                <img src={logoutBtn} alt="Logout" width="250" height="100" />
-            </button>
-        </>
+        <button
+            className="menu-button"
+            aria-label="Log out"
+            onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>
+            <img src={logoutBtn} alt="Logout" width="250" height="100" />
+        </button>
     ) : (
-        <button aria-label="Log in" onClick={() => loginWithRedirect()}>
+        <button 
+            className="menu-button"
+            aria-label="Log in" 
+            onClick={() => loginWithRedirect()}>
             <img src={loginBtn} alt="Login" width="250" height="100" />
         </button>
     );
@@ -103,9 +104,6 @@ export default function Menu() {
                         <img src={item.image}></img>
                     </button>
                 ))} 
-
-            </div>
-            <div>
                 <AuthButton />
             </div>
         </main>
