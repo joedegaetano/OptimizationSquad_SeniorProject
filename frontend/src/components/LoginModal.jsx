@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
+import { useAuth0 } from '@auth0/auth0-react';
 import './LoginModal.css';
 
 export default function LoginModal({ onClose }) {
     const dialogRef = useRef(null);
+    const { loginWithRedirect } = useAuth0();
 
     useEffect(() => {
         const dialog = dialogRef.current;
@@ -40,16 +42,19 @@ export default function LoginModal({ onClose }) {
             <h2 id="login-title">Log in to continue</h2>
 
             <p id="login-description">
-                Please log in to access the game, leaderboard,
+                Please log in or sign up to access the game, leaderboard,
                 profile, and shop.
             </p>
 
-            <p className="login-notice">
-                Login is not available yet. Our authentication
-                system is still being built.
-            </p>
+            <button
+                type="button"
+                onClick={() => loginWithRedirect()}
+                autoFocus
+            >
+                Log in
+            </button>
 
-            <button type="button" onClick={onClose} autoFocus>
+            <button type="button" onClick={onClose}>
                 Close
             </button>
         </dialog>
