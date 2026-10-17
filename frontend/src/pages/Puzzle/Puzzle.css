@@ -114,6 +114,122 @@
   line-height: 1;
 }
 
+.puzzle-left {
+  flex: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.input-panel {
+  position: relative;
+  flex: 2;
+  border: 3px solid black;
+  background: #e5e5e5;
+  overflow: hidden;
+}
+
+.run-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 60px;
+  height: 30px;
+  border: 3px solid black;
+  background: white;
+  cursor: pointer;
+}
+
+.editor-content {
+  width: 100%;
+  height: 100%;
+}
+
+/* BOTTOM ROW */
+.bottom-row {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+}
+
+.output-panel {
+  flex: 4;
+  border: 3px solid black;
+  background: #e5e5e5;
+  padding: 12px;
+}
+
+.mascot-panel {
+  flex: 1;
+  border: 3px solid black;
+  background: #e5e5e5;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  text-align: center;
+  padding: 10px;
+}
+
+.mascot-title {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.mascot-text {
+  font-size: 12px;
+}
+
+.scene-panel {
+  flex: 2;
+  position: relative;
+  border: 3px solid black;
+  background: #e5e5e5;
+}
+
+.end-tutorial {
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  border: 3px solid black;
+  background: white;
+
+  width: 60px;
+  height: 30px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.scene-content {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  text-align: center;
+}
+
+.code-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  resize: none;
+  outline: none;
+  padding: 40px 12px 12px 12px;
+  background: #1e1e1e;
+  color: white;
+  font-family: Consolas, monospace;
+  font-size: 16px;
+}
+
 .credits {
   display: flex;
   align-items: center;
@@ -140,8 +256,9 @@
 }
 
 .puzzle-body {
-  flex: 1;
-  overflow: auto;
+  display: flex;
+  gap: 16px;
+  height: 500px;
   padding: 12px 14px;
 }
 
