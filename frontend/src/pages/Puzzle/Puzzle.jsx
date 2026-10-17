@@ -172,8 +172,40 @@ export default function Puzzle() {
             Complete Task
         </button>
 
-      <section className="puzzle-body" />
+      <section className="puzzle-body">
+        <div className="puzzle-left">
 
+          <div className="input-panel">
+            <button className="run-btn">Run</button>
+            <textarea
+              className="code-input"
+              placeholder="Write your C++ code here..."
+            />
+          </div>
+          
+          <div className="bottom-row">
+
+            <div className="output-panel">
+              &gt;
+            </div>
+          
+            <div className="mascot-panel">
+              mascot area
+            </div>
+          </div>
+        </div>
+        
+        <div className="scene-panel">
+          <div className="end-tutorial">
+            10-4
+          </div>
+
+          <div className="scene-content">
+            scene area
+          </div>
+        </div>
+
+      </section>
     </main>
   );
 }
