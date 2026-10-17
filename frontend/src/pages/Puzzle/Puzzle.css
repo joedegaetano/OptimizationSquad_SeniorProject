@@ -15,23 +15,36 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* justify-content: space-between; */
   padding: 10px 14px;
 }
 
 .puzzle-header__left,
-.puzzle-header__right {
-  display: flex;
-  align-items: center;
+.puzzle-header__right,
+.puzzle-header__center {
+  flex: 1;
 }
 
 .puzzle-header__left {
-  gap: 10px;
+  gap: 20px;
   min-width: 0;
+  display: flex;
+  flex: 1;
+  justify-content: flex-start;
+
+}
+
+.puzzle-header__center {
+  display: flex;
+  flex: 3;
+  justify-content: center;
 }
 
 .puzzle-header__right {
   gap: 10px;
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
 }
 
 .puzzle-title {
@@ -47,7 +60,41 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  align-content: center;
 }
+
+/* .puzzle-title {
+  margin: 0;
+  font-family: "Orbitron", sans-serif;
+  line-height: 1.1;
+  flex-direction: column;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  align-content: center;
+}
+
+.puzzle-title span {
+  font-size: clamp(15px, 3.1vw, 43px);
+  line-height: 1;
+  color: #caff75;
+  text-shadow:
+    0 0 4px #d4ff8f,
+    0 0 10px #b8ff5e,
+    0 0 19px rgb(172 255 91 / 65%);
+}
+
+.puzzle-title strong {
+  font-size: clamp(10px, 4.1vw, 57px);
+  margin-top: -5px;
+  line-height: 1;
+  color: #ff696f;
+  text-shadow:
+    0 0 2px #ffd2d4,
+    0 0 6px #ff696f,
+    0 0 13px rgba(255, 71, 80, 0.9),
+    0 0 28px rgba(255, 53, 63, 0.58);
+} */
 
 .puzzle-back {
   display: inline-flex;
@@ -98,6 +145,53 @@
   padding: 12px 14px;
 }
 
+.task-row {
+    display: flex;
+    gap: 16px;
+
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+.task-card {
+    flex: 3;
+}
+
+.concept-card {
+    flex: 2;
+}
+
+.task-card,
+.concept-card {
+    background: transparent;
+    border: 4px solid white;
+    color: white;
+
+    padding: 10px 14px;
+    box-sizing: border-box;
+}
+
+.task-card__subtitle,
+.concept-card__subtitle {
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.task-card__title,
+.concept-card__title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 4px 0;
+}
+
+.task-card__description,
+.concept-card__description {
+    font-size: 16px;
+    color: white;
+}
+
 .trackerSection {
   width: 100%;
   padding: 2px 14px 6px;
@@ -109,7 +203,7 @@
   font-weight: 500;
   letter-spacing: -.005em;
   text-transform: uppercase;
-  text-align: left;
+  text-align: center;
   color: rgb(255 255 255 / 78%);
   margin: 0 0 6px;
 }
@@ -168,8 +262,8 @@
 }
 
 .tracker__dot {
-  width: 12px;
-  height: 12px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   border: 1.5px solid rgb(255 255 255 / 62%);
   background: rgb(0 0 0 / 12%);
@@ -178,6 +272,10 @@
     border-color 180ms ease,
     transform 180ms ease,
     box-shadow 180ms ease;
+}
+
+.tracker__dot:hover {
+  transform: scale(1.15);
 }
 
 .tracker__dot--done {
