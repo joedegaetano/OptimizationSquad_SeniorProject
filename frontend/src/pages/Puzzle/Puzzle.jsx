@@ -6,6 +6,7 @@ import mascotRobot from "../../assets/temp_AIgen_Mascot.png";
 import pointGem from "../../assets/pointGem.gif";
 import default_profile_icon_darkmode from "../../assets/default_profile_icon_darkmode.png";
 import settings_gear_icon_darkmode from "../../assets/settings_gear_icon_darkmode.png";
+import testVideo from "../../assets/test.mp4"
 
 const TRACKER_LABELS = [
   "HULL",
@@ -215,10 +216,23 @@ const tutorialContents = [
     transmissionId: "MC-001",
     sender: "MISSION COMMAND",
     title: "HULL BREACH RESPONSE",
-    text: `Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+    text: `Your objective is to inspect the damaged hull system and determine which 
+    conditional logic should be used to stop the oxygen loss.
+    
+    In C++, conditions allow your program to make decisions based on whether something is true or false. 
+    The if statement runs code when a condition is true, else if checks another condition, and else runs when the previous conditions are false.
 
-Your objective is to inspect the damaged hull system and determine which conditional logic should be used to stop the oxygen loss.`,
+    Comparison Operators:
+    == Equal to
+    != Not equal to
+    > Greater than
+    < Less than
+    >= Greater than or equal to
+    <= Less than or equal to
+
+    Remember: == compares values, while = assigns a value to a variable. 
+
+    Select the appropriate response to output “Landing Approved!”`,
   },
   {
     transmissionId: "MC-002",
@@ -304,6 +318,22 @@ const exerciseContents = [
   null,
 ];
 
+const missionContents = [
+  {
+    instructions:
+      "Enter the command required to activate the emergency hull patch.",
+    placeholder: "Type command here...",
+    correctAnswer: "password",
+  },
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+];
+
 function ExercisePanel({
                          exercise,
                          answers,
@@ -325,7 +355,7 @@ function ExercisePanel({
   return (
       <div className="exercise-panel">
         <div className="exercise-panel__header">
-          <div>
+          {/* <div> */}
             <div className="exercise-panel__eyebrow">
               INTERACTIVE TRAINING MODULE
             </div>
@@ -333,7 +363,7 @@ function ExercisePanel({
             <div className="exercise-panel__instructions">
               {exercise.instructions}
             </div>
-          </div>
+          {/* </div> */}
 
           <button
               type="button"
@@ -342,6 +372,9 @@ function ExercisePanel({
           >
             SUBMIT
           </button>
+
+          
+
         </div>
 
         <pre className="exercise-code">
@@ -382,16 +415,94 @@ function ExercisePanel({
   );
 }
 
+function MissionPanel({
+  mission,
+  value,
+  setValue,
+  onSubmit,
+  returnToTutorial,
+}) {
+  if (!mission) {
+    return (
+      <div className="exercise-locked">
+        <div className="exercise-locked__icon">◇</div>
+        <div className="exercise-locked__title">
+          MISSION UNAVAILABLE
+        </div>
+
+        <div className="exercise-locked__text">
+          Mission content has not been added yet.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="exercise-panel">
+      <div className="exercise-panel__header">
+        <div>
+          <div className="exercise-panel__eyebrow">
+            LIVE MISSION OBJECTIVE
+          </div>
+
+          <div className="exercise-panel__instructions">
+            {mission.instructions}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="exercise-submit"
+          onClick={onSubmit}
+        >
+          EXECUTE
+        </button>
+
+        <button 
+          type="button" 
+          className="exercise-submit" 
+          onClick={returnToTutorial}              
+        > 
+          VIEW TUTORIAL
+        </button>
+
+      </div>
+
+      <textarea
+        className="mission-input"
+        value={value}
+        placeholder={mission.placeholder}
+        onChange={(e) => setValue(e.target.value)}
+      />
+    </div>
+  );
+}
+
 export default function Puzzle() {
   const navigate = useNavigate();
 
   const [currentTaskIndex, setCurrentTaskIndex] = useState(0);
-  const [completedTaskIndex, setCompletedTaskIndex] = useState(0);
+  const [completedTaskIndex, setCompletedTaskIndex] = useState(() => {
+    const saved = localStorage.getItem("completedTaskIndex");
+    return saved !== null ? Number(saved) : 0;
+  });
+
+  const [showIntroScene, setShowIntroScene] = useState(localStorage.getItem("introSeen") !== "true");
+  const [isIntroFading, setIsIntroFading] = useState(false);
 
   const [displayedTutorialText, setDisplayedTutorialText] = useState("");
-  const [tutorialComplete, setTutorialComplete] = useState(false);
 
+  const [completedTutorials, setCompletedTutorials] = useState(() => {
+          const saved = localStorage.getItem("completedTutorials");
+          return saved ? JSON.parse(saved) : [];
+  });
+
+  const [showMissionScene, setShowMissionScene] = useState(false);
+  const [exercisePassed, setExercisePassed] = useState(false);
   const [exerciseAnswers, setExerciseAnswers] = useState({});
+
+  const [missionInput, setMissionInput] = useState("");
+  const [missionPassed, setMissionPassed] = useState(false);
 
   const [terminalOutput, setTerminalOutput] = useState([
     "Mission systems online...",
@@ -401,12 +512,23 @@ export default function Puzzle() {
   const currentTask = taskContents[currentTaskIndex];
   const currentConcept = cppConcepts[currentTaskIndex];
   const currentTutorial = tutorialContents[currentTaskIndex];
+  const tutorialPreviouslyCompleted = completedTutorials.includes(currentTaskIndex);
   const currentExercise = exerciseContents[currentTaskIndex];
+  const currentMission = missionContents[currentTaskIndex];
 
   useEffect(() => {
-    setDisplayedTutorialText("");
-    setTutorialComplete(false);
+    const alreadyCompleted = completedTutorials.includes(currentTaskIndex);
+    
+    if(alreadyCompleted) {
+      setDisplayedTutorialText(currentTutorial.text);
+      return;
+    }
+
+    setShowMissionScene(false);
+    setExercisePassed(false);
     setExerciseAnswers({});
+    setMissionInput("");
+    setMissionPassed(false);
 
     setTerminalOutput([
       `Task ${currentTask.taskNumber} loaded: ${currentTask.title}`,
@@ -424,12 +546,10 @@ export default function Puzzle() {
 
       if (characterIndex >= currentTutorial.text.length) {
         window.clearInterval(interval);
-        setTutorialComplete(true);
 
         setTerminalOutput((previous) => [
           ...previous,
           "Mission Command transmission complete.",
-          "Interactive training module unlocked.",
         ]);
       }
     }, 25);
@@ -440,17 +560,6 @@ export default function Puzzle() {
     currentTask.title,
     currentTutorial.text,
   ]);
-
-  const finishTutorialImmediately = () => {
-    setDisplayedTutorialText(currentTutorial.text);
-    setTutorialComplete(true);
-
-    setTerminalOutput((previous) => [
-      ...previous,
-      "Mission Command transmission acknowledged.",
-      "Interactive training module unlocked.",
-    ]);
-  };
 
   const handleExerciseSubmit = () => {
     if (!currentExercise) {
@@ -479,6 +588,24 @@ export default function Puzzle() {
     );
 
     if (allCorrect) {
+      setExercisePassed(true);  
+      
+      const updatedTutorials = [
+        ...new Set([
+          ...completedTutorials,
+          currentTaskIndex,
+        ]),
+      ];
+
+      setCompletedTutorials(updatedTutorials);
+
+      localStorage.setItem(
+        "completedTutorials",
+        JSON.stringify(updatedTutorials)
+      );
+
+      setShowMissionScene(true);
+
       setTerminalOutput((previous) => [
         ...previous,
         "> training module submitted",
@@ -506,11 +633,104 @@ export default function Puzzle() {
       return;
     }
 
-    setCompletedTaskIndex((previous) =>
-        Math.max(previous, nextTask)
+    // Progression Tracking through storing on local so refresh and backing out does not remove history
+    const newCompletedIndex = Math.max(
+      completedTaskIndex,
+      nextTask,
+    );
+
+    setCompletedTaskIndex(newCompletedIndex);
+
+    localStorage.setItem(
+      "completedTaskIndex",
+      String(newCompletedIndex),
     );
 
     setCurrentTaskIndex(nextTask);
+  };
+
+  if (showIntroScene) {
+    return (
+      <main className={`intro-scene-page ${
+        isIntroFading ? "intro-scene-page--fade-out" : ""
+      }`}
+      onTransitionEnd={(event) => {
+        if (
+          event.target == event.currentTarget &&
+          isIntroFading
+        ) {
+          localStorage.setItem("introSeen", "true");
+          setShowIntroScene(false);
+        }
+      }}
+      >
+        <video 
+          className="intro-video" 
+          autoPlay 
+          playsInline
+          onEnded={() => setIsIntroFading(true)}
+        >
+          <source src={testVideo} type="video/mp4" />
+        </video>
+      </main>
+    );
+  };
+
+  const handleMissionSubmit = () => {
+    if (!currentMission) {
+      return;
+    }
+    const isCorrect = missionInput.trim() === currentMission.correctAnswer;
+
+    if (isCorrect) {
+      setMissionPassed(true);
+
+      // Mark the tutorial as completed
+      const updatedTutorials = [
+        ...new Set([
+          ...completedTutorials,
+          currentTaskIndex,
+        ]),
+      ];
+
+      setCompletedTutorials(updatedTutorials);
+
+      localStorage.setItem(
+        "completedTutorials",
+        JSON.stringify(updatedTutorials)
+      );
+
+      // const newCompletedIndex = Math.max(
+      //   completedTaskIndex,
+      //   currentTaskIndex + 1
+      // );
+      
+      // setCompletedTaskIndex(newCompletedIndex);
+      
+      // localStorage.setItem(
+      //   "completedTaskIndex",
+      //   String(newCompletedIndex)
+      // );
+
+      setTerminalOutput((previous) => [
+        ...previous,
+        "> mission command executed",
+        "[SUCCESS] Mission objective completed."
+      ]);
+    } else {
+      setTerminalOutput((previous) => [
+        ...previous,
+        "> mission command executed",
+        "[ERROR] Mission objective failed, try a HINT.",
+      ]);
+    }
+  }
+
+  const returnToTutorial = () => {
+    setShowMissionScene(false);
+    
+    setDisplayedTutorialText(currentTutorial.text);
+    setExercisePassed(false);
   };
 
   return (
@@ -608,25 +828,32 @@ export default function Puzzle() {
         <section className="puzzle-body">
           <div className="puzzle-left">
             <div className="input-panel">
-              {!tutorialComplete ? (
-                  <div className="exercise-locked">
-                    <div className="exercise-locked__icon">◇</div>
-
-                    <div className="exercise-locked__title">
-                      TRAINING MODULE LOCKED
-                    </div>
-
-                    <div className="exercise-locked__text">
-                      Awaiting Mission Command transmission...
-                    </div>
-                  </div>
-              ) : (
+              {/* when the tutorial module is complete, unlock the skip tutorial feature */}
+              {!exercisePassed ? (                
                   <ExercisePanel
                       exercise={currentExercise}
                       answers={exerciseAnswers}
                       setAnswers={setExerciseAnswers}
                       onSubmit={handleExerciseSubmit}
                   />
+              ) : !missionPassed ? (
+                  <MissionPanel
+                    mission={currentMission}
+                    value={missionInput}
+                    setValue={setMissionInput}
+                    onSubmit={handleMissionSubmit}
+                    returnToTutorial={returnToTutorial}
+                  />
+              ) : (
+                <div className="exercise-complete">
+                  <div className="exercise-complete__title">
+                    MISSION COMPLETE
+                  </div>
+                  <div className="exercise-complete__text">
+                    Hull breach repaired successfully
+                    Proceed to the next task.
+                  </div>
+                </div>
               )}
             </div>
 
@@ -671,18 +898,37 @@ export default function Puzzle() {
           </div>
 
           <div className="scene-panel">
-            {!tutorialComplete && (
-                <button
-                    type="button"
-                    className="end-tutorial"
-                    onClick={finishTutorialImmediately}
+            {tutorialPreviouslyCompleted && !showMissionScene && !exercisePassed && !missionPassed && (
+              <button
+                  type="button"
+                  className="end-tutorial"
+                  onClick={() => {
+                    setDisplayedTutorialText(currentTutorial.text);
+
+                    // Skip exercise and go directly to mission
+                    setExercisePassed(true);
+                    
+                    // Show mission scene video
+                    setShowMissionScene(true);
+
+                    setTerminalOutput((previous) => [
+                      ...previous,
+                      "[INFO] Tutorial and training module skipped.",
+                      "[MISSION COMMAND] Proceed to the mission objective."
+                    ]);
+                  }}
                 >
-                  10-4
+                  SKIP TUTORIAL
                 </button>
             )}
 
             <div className="scene-content">
-              <div className="transmission">
+              {showMissionScene ? (
+                <video className="mission-video" autoPlay loop muted playsInline>
+                  <source src={testVideo} type="video/mp4" />
+                </video>
+              ) : (
+                <div className="transmission">
                 <div className="transmission__header">
                   <div>
                     <div className="transmission__signal">
@@ -708,17 +954,9 @@ export default function Puzzle() {
                 <div className="transmission__body">
                   {displayedTutorialText}
 
-                  {!tutorialComplete && (
-                      <span className="transmission__cursor">█</span>
-                  )}
                 </div>
-
-                {tutorialComplete && (
-                    <div className="transmission__status">
-                      TRANSMISSION COMPLETE
-                    </div>
-                )}
               </div>
+              )}
             </div>
           </div>
         </section>
