@@ -370,9 +370,9 @@
 
   gap: 16px;
 
-  height: 500px;
+  height: 100%;
 
-  padding: 12px 14px;
+  padding: 20px;
 }
 
 .puzzle-left {
@@ -504,7 +504,7 @@
 
   color: #76eaff;
 
-  font-size: 9px;
+  font-size: 20px;
   font-weight: 700;
 
   letter-spacing: 0.14em;
@@ -796,6 +796,33 @@
   image-rendering: pixelated;
 }
 
+/* =========================================================
+   INTRO SCENE
+   ========================================================= */
+
+.intro-scene-page {
+  width: 100vw;
+  height: 100vh;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 1;
+  transition: opacity 1.2s ease-in-out;
+  }
+
+.intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  padding-top: 200px;
+  padding-bottom: 200px;
+}
+
+.intro-scene-page.intro-scene-page--fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
 
 /* =========================================================
    SCENE / MISSION COMMAND AREA
@@ -878,10 +905,18 @@
   padding: 32px;
 }
 
+.mission-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
 .transmission {
   width: 100%;
 
-  max-width: 620px;
+  /* max-width: 620px; */
+  height: 100%;
 
   padding: 24px;
 
