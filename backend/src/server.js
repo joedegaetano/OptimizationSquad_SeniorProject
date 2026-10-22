@@ -3,6 +3,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const rateLimit = require('express-rate-limit');
 const pool = require('./db');
+const {runCpp} = require('./codeRunner');
 
 dotenv.config();
 
@@ -39,6 +40,25 @@ app.get('/api/health', async (req, res) => {
       database: 'disconnected',
       message: error.message,
     });
+  }
+});
+
+app.post('/api/run', async (req, res) => {
+  const source = req.body?.source;
+
+  if (typeof source !== 'string') {
+    return res.status(400).json({ status: 'error', message: 'Source must be a string' });
+  }
+
+  if (source.length >= 8192) {
+    return res.status(400).json({ status: 'error', message: 'Source must be shorter than 8192 characters' });
+  }
+
+  try {
+    const result = await runCpp(source);
+    return res.json(result);
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: error.message });
   }
 });
 
