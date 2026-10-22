@@ -1,0 +1,13 @@
+.erase-progress-button {
+  background-color: #d93636;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.erase-progress-button:hover {
+  background-color: #b52b2b;
+}
