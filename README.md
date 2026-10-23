@@ -14,7 +14,13 @@ This scaffold now includes:
 docker compose up -d
 ```
 
-### 2) Start backend
+### 2) Pull compiler docker image
+
+```bash
+docker pull gcc:14
+```
+
+### 3) Start backend
 
 ```bash
 cd backend
@@ -28,7 +34,7 @@ Backend health endpoint: `http://localhost:4000/api/health`
 Rate limiting is enabled for `/api/*` routes and can be configured with `RATE_LIMIT_WINDOW_MS` and `RATE_LIMIT_MAX_REQUESTS` in `backend/.env`.
 
 
-### 3) Start frontend
+### 4) Start frontend
 
 ```bash
 cd frontend

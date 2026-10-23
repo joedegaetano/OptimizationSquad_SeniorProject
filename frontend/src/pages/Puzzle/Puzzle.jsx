@@ -1,12 +1,19 @@
 import "./Puzzle.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Editor, { loader } from "@monaco-editor/react";
+import * as monaco from "monaco-editor";
 
 import mascotRobot from "../../assets/temp_AIgen_Mascot.png";
 import pointGem from "../../assets/pointGem.gif";
 import default_profile_icon_darkmode from "../../assets/default_profile_icon_darkmode.png";
 import settings_gear_icon_darkmode from "../../assets/settings_gear_icon_darkmode.png";
 import testVideo from "../../assets/test.mp4"
+
+// Bundle Monaco locally instead of loading it from the CDN
+loader.config({ monaco });
+
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 const TRACKER_LABELS = [
   "HULL",
@@ -468,12 +475,22 @@ function MissionPanel({
 
       </div>
 
-      <textarea
-        className="mission-input"
-        value={value}
-        placeholder={mission.placeholder}
-        onChange={(e) => setValue(e.target.value)}
-      />
+      <div className="mission-input">
+        <Editor
+          height="100%"
+          language="cpp"
+          theme="vs-dark"
+          value={value}
+          onChange={(v) => setValue(v ?? "")}
+          options={{
+            placeholder: mission.placeholder,
+            minimap: { enabled: false },
+            contextmenu: false,
+            scrollBeyondLastLine: false,
+            automaticLayout: true,
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -676,11 +693,40 @@ export default function Puzzle() {
     );
   };
 
-  const handleMissionSubmit = () => {
+  const handleMissionSubmit = async () => {
     if (!currentMission) {
       return;
     }
-    const isCorrect = missionInput.trim() === currentMission.correctAnswer;
+
+    setTerminalOutput((previous) => [...previous, "> compiling and running..."]);
+
+    let result;
+    try {
+      const response = await fetch(`${API_URL}/api/run`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: missionInput }),
+      });
+      result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message);
+      }
+    } catch (error) {
+      setTerminalOutput((previous) => [
+        ...previous,
+        `[ERROR] Could not run code: ${error.message}`,
+      ]);
+      return;
+    }
+
+    const output = result.output.replace(/\r/g, "").trimEnd();
+    setTerminalOutput((previous) => [
+      ...previous,
+      ...(output ? output.split("\n") : []),
+      ...(result.errorCode ? [`[${result.errorCode}] exit code ${result.exitCode}`] : []),
+    ]);
+
+    const isCorrect = result.success && output.trim() === currentMission.correctAnswer;
 
     if (isCorrect) {
       setMissionPassed(true);
