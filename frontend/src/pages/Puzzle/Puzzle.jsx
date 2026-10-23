@@ -2,11 +2,11 @@ import "./Puzzle.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import mascotRobot from "../../assets/temp_AIgen_Mascot.png";
+import mascotRobot from "../../assets/mascot_default_animation.gif";
 import pointGem from "../../assets/pointGem.gif";
 import default_profile_icon_darkmode from "../../assets/default_profile_icon_darkmode.png";
 import settings_gear_icon_darkmode from "../../assets/settings_gear_icon_darkmode.png";
-import testVideo from "../../assets/test.mp4"
+import testVideo from "../../assets/intro_scene_interim.mp4"
 
 const TRACKER_LABELS = [
   "HULL",
@@ -285,27 +285,21 @@ const exerciseContents = [
     codeParts: [
       {
         type: "text",
-        value: "int oxygenLevel = 18;\n\n",
+        value: "int fuel = 80;\n\n",
+      },
+      {
+        type: "text",
+        value: "if (fuel ",
       },
       {
         type: "select",
         id: "conditionKeyword",
-        options: ["-- select --", "if", "while", "for", "switch"],
-        correct: "if",
+        options: ["-- select --", "<", ">=", "=="],
+        correct: ">=",
       },
       {
         type: "text",
-        value: " (oxygenLevel ",
-      },
-      {
-        type: "select",
-        id: "comparisonOperator",
-        options: ["-- select --", "<", ">", "==", "!="],
-        correct: "<",
-      },
-      {
-        type: "text",
-        value: " 20) {\n    activateHullPatch();\n}",
+        value: "50) {\n\tcout << 'Landing Approved!'; \n} else { \n\tcout << 'Find more fuel!';\n} ",
       },
     ],
   },
@@ -324,6 +318,18 @@ const missionContents = [
       "Enter the command required to activate the emergency hull patch.",
     placeholder: "Type command here...",
     correctAnswer: "password",
+
+    codeParts: [
+      {
+        type: "text",
+        value: "#include <iostream>\nusing namespace std;\n\nint oxygenLevel = 30;\nbool isBreached =true;\n\n\///TODO: COMPLETE THE WELDING FUNCTION\nvoid weldMore() {\n\t//(1) INCREASE oxygenLevel BY 25\n\t",
+      },
+      {
+        type: "input",
+        id: "passwordValue",
+        correctAnswer: "password",
+      },
+    ],
   },
   null,
   null,
@@ -419,6 +425,8 @@ function MissionPanel({
   mission,
   value,
   setValue,
+  answers,
+  setAnswers,
   onSubmit,
   returnToTutorial,
 }) {
@@ -450,30 +458,86 @@ function MissionPanel({
           </div>
         </div>
 
-        <button
-          type="button"
-          className="exercise-submit"
-          onClick={onSubmit}
-        >
-          EXECUTE
-        </button>
+        <div className="mission-panel__buttons">
+          <button
+            type="button"
+            className="exercise-submit"
+            onClick={onSubmit}
+          >
+            EXECUTE
+          </button>
 
-        <button 
-          type="button" 
-          className="exercise-submit" 
-          onClick={returnToTutorial}              
-        > 
-          VIEW TUTORIAL
-        </button>
-
+          <button 
+            type="button" 
+            className="exercise-submit" 
+            onClick={returnToTutorial}              
+          > 
+            VIEW TUTORIAL
+          </button>
+        </div>
       </div>
 
+      <pre className="mission-code">
+        {mission.codeParts?.map((part, index) => {
+          if (part.type === "text") {
+            return (
+              <span key={index}>
+                {part.value}
+              </span>
+            );
+          }  
+          if (part.type === "select") {
+            return (
+              <select
+                key={part.id}
+                className="code-dropdown"
+                value={answers[part.id] ?? ""}
+                onChange={(e) =>
+                  setAnswers((prev) => ({
+                    ...prev,
+                    [part.id]: e.target.value,
+                  }))
+                }
+              >
+                {part.options.map((option) => (
+                  <option
+                    key={option}
+                    value={option === "-- select --" ? "" : option}
+                  >
+                    {option}
+                  </option>
+                ))}
+              </select>
+            );
+          }
+          if (part.type === "input") {
+            return (
+              <input 
+                key={part.id}
+                className="code-dropdown"
+                type="text"
+                value={answers[part.id] ?? ""}
+                onChange={(e) =>
+                  setAnswers((prev) => ({
+                    ...prev,
+                    [part.id]: e.target.value
+                  }))
+                }
+                placeholder="Type your answer"
+              />
+            );
+          }
+        return null;
+        })}
+      </pre>
+      
+      {/* THIS ACCEPTS TEXT INPUT
       <textarea
         className="mission-input"
         value={value}
         placeholder={mission.placeholder}
         onChange={(e) => setValue(e.target.value)}
-      />
+      /> */}
     </div>
   );
 }
@@ -502,6 +566,7 @@ export default function Puzzle() {
   const [exerciseAnswers, setExerciseAnswers] = useState({});
 
   const [missionInput, setMissionInput] = useState("");
+  const [missionAnswers, setMissionAnswers] = useState({});
   const [missionPassed, setMissionPassed] = useState(false);
 
   const [terminalOutput, setTerminalOutput] = useState([
@@ -677,10 +742,20 @@ export default function Puzzle() {
   };
 
   const handleMissionSubmit = () => {
-    if (!currentMission) {
-      return;
-    }
-    const isCorrect = missionInput.trim() === currentMission.correctAnswer;
+    const answerParts = currentMission.codeParts.filter(
+      (part) => part.type === "input" || part.type === "select"
+    );
+
+    const isCorrect =
+      answerParts.length > 0 &&
+      answerParts.every(
+        (part) => missionAnswers[part.id]?.trim() === part.correctAnswer
+      );
+    
+    // if (!currentMission) {
+    //   return;
+    // }
+    // const isCorrect = missionInput.trim() === currentMission.correctAnswer;
 
     if (isCorrect) {
       setMissionPassed(true);
@@ -841,6 +916,8 @@ export default function Puzzle() {
                     mission={currentMission}
                     value={missionInput}
                     setValue={setMissionInput}
+                    answers={missionAnswers}
+                    setAnswers={setMissionAnswers}
                     onSubmit={handleMissionSubmit}
                     returnToTutorial={returnToTutorial}
                   />
