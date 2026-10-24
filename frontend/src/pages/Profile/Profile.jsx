@@ -30,6 +30,17 @@ export function AuthButton() {
     );
 }
 
+const handleEraseProgress = () => {
+    const confirm = window.confirm (
+        "Are you sure you want to erase all progress? This cannot be undone."
+    );
+
+    if(confirm) {
+        localStorage.clear();
+        window.location.reload();
+    }
+};
+
 export default function Profile() {
     const navigate = useNavigate();
 
@@ -46,6 +57,18 @@ export default function Profile() {
             <div>
                 <AuthButton />
             </div>
+
+            <div>
+                <button
+                    type="button"
+                    className="erase-progress-button"
+                    onClick={handleEraseProgress}
+                >
+                    ERASE ALL PROGRESS
+                </button>
+                    
+            </div>
+
         </div>
     );
 }
