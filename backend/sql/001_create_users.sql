@@ -1,96 +1,71 @@
 BEGIN;
 
--- CREATE TABLE "USER" (
---                         "UUID" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-
---                         "userName" VARCHAR(50) NOT NULL
---                             CHECK (length(trim("userName")) > 0),
-
---                         "firstName" VARCHAR(100) NOT NULL
---                             CHECK (length(trim("firstName")) > 0),
-
---                         "lastName" VARCHAR(100) NOT NULL
---                             CHECK (length(trim("lastName")) > 0),
-
---                         "emailAddress" VARCHAR(254) NOT NULL
---                             CHECK (length(trim("emailAddress")) > 0)
--- );
-
--- CREATE UNIQUE INDEX user_username_unique
---     ON "USER" (lower(trim("userName")));
-
--- CREATE UNIQUE INDEX user_email_unique
---     ON "USER" (lower(trim("emailAddress")));
-
--- CREATE TABLE "USER_PROFILE" (
---                                 "UUID" UUID PRIMARY KEY
---                                     REFERENCES "USER" ("UUID") ON DELETE CASCADE,
-
---                                 points INTEGER NOT NULL DEFAULT 0
---                                     CHECK (points >= 0),
-
---                                 "avatarId" SMALLINT NOT NULL DEFAULT 1
---                                     CHECK ("avatarId" BETWEEN 1 AND 5)
--- );
-
--- CLEAN UP
-DROP TABLE IF EXISTS "USER_PROFILE" CASCADE;
-DROP TABLE IF EXISTS "USER" CASCADE;
-DROP TABLE IF EXISTS "USER_TASK_PROGRESS" CASCADE;
-DROP TABLE IF EXISTS "USER_PROGRESS" CASCADE;
-
--- PLAYER PROFILE
-CREATE TABLE "USER_PROFILE" (
-
-                        "uName" VARCHAR(50) PRIMARY KEY, -- Username
-
-                        "avSelected" SMALLINT NOT NULL DEFAULT 1
-                            CHECK ("avSelected BETWEEN 1 AND 5"), -- Avatar selected
-
-                        points INTGER NOT NULL DEFAULT 0
-                            CHECK (points >= 0) -- Total points
-
+CREATE TABLE IF NOT EXISTS "USER_PROFILE" (
+    "UID" TEXT PRIMARY KEY,
+    points INTEGER NOT NULL DEFAULT 0,
+    "avatarID" INTEGER NOT NULL DEFAULT 1
 );
 
--- OVERALL GAME PROGRESS
-CREATE TABLE "USER_PROGRESS" (
-                        "uName" VARCHAR(50) PRIMARY KEY,
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'USER_PROFILE'
+          AND column_name = 'USERNAME'
+    ) THEN
+        EXECUTE $migration$
+            UPDATE "USER_PROFILE"
+            SET "UID" = "USERNAME"
+            WHERE "USERNAME" IS NOT NULL
+              AND "USERNAME" <> ''
+              AND "UID" <> "USERNAME"
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM "USER_PROFILE" existing
+                  WHERE existing."UID" = "USER_PROFILE"."USERNAME"
+              )
+        $migration$;
 
-                        currentTask SMALLINT NOT NULL DEFAULT 1
-                            CHECK (currentTask BETWEEN 1 AND 8), -- Current unlocked task
-                        
-                        tasksCompleted SMALLINT NOT NULL DEFAULT 0
-                            CHECK (tasksCompleted BETWEEN 0 AND 8), -- Number of tasks completed
+        EXECUTE 'ALTER TABLE "USER_PROFILE" DROP COLUMN "USERNAME"';
+    END IF;
+END $$;
 
-                        tutorialComplete BOOLEAN NOT NULL DEFAULT FALSE, -- Completion status per tutorial
-
-                        totalPlayTimeSeconds INTEGER NOT NULL DEFAULT 0
-                            CHECK (totalPlayTimeSeconds >= 0), -- Total playtime
-
-                        lastLogin TIMESTAMP, -- Last login
-
-                        FOREIGN KEY ("uName")
-                            REFERENCES "USER_PROFILE"("uName")
-                            ON DELETE CASCADE
+CREATE TABLE IF NOT EXISTS "USER_PROGRESS" (
+    "UID" TEXT NOT NULL REFERENCES "USER_PROFILE" ("UID") ON DELETE CASCADE,
+    "COURSE_ID" TEXT NOT NULL,
+    "CURRENT_TASK_INDEX" INTEGER NOT NULL DEFAULT 0 CHECK ("CURRENT_TASK_INDEX" >= 0),
+    "COMPLETED_TASK_INDEX" INTEGER NOT NULL DEFAULT 0 CHECK ("COMPLETED_TASK_INDEX" >= 0),
+    "COMPLETED_TUTORIALS" JSONB NOT NULL DEFAULT '[]'::jsonb,
+    "INTRO_SEEN" BOOLEAN NOT NULL DEFAULT FALSE,
+    "UPDATED_AT" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY ("UID", "COURSE_ID")
 );
 
--- INDIVIDUAL TASKS STATS
-CREATE TABLE "USER_TASK_PROGRESS" (
-                        "uName" VARCHAR(50) NOT NULL,
+CREATE TABLE IF NOT EXISTS "USER_TASK_PROGRESS" (
+    "ID" BIGSERIAL PRIMARY KEY,
+    "UID" TEXT NOT NULL REFERENCES "USER_PROFILE" ("UID") ON DELETE CASCADE,
+    "COURSE_ID" TEXT NOT NULL,
+    "TASK_INDEX" INTEGER NOT NULL CHECK ("TASK_INDEX" >= 0),
+    "STATUS" TEXT NOT NULL CHECK ("STATUS" IN ('started', 'completed', 'failed')),
+    "SCORE" INTEGER,
+    "ANSWERS" JSONB,
+    "CREATED_AT" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
-                        taskNumber SMALLINT NOT NULL
-                            CHECK (taskNumber BETWEEN 1 AND 8),
+CREATE INDEX IF NOT EXISTS "USER_TASK_PROGRESS_LOOKUP"
+    ON "USER_TASK_PROGRESS" ("UID", "COURSE_ID", "TASK_INDEX", "CREATED_AT" DESC);
 
-                        completed BOOLEAN NOT NULL DEFAULT FALSE, -- Completion status per task
+CREATE INDEX IF NOT EXISTS "USER_PROFILE_POINTS_LOOKUP"
+    ON "USER_PROFILE" (points DESC, "UID");
 
-                        timeSpentSeconds INTEGER NOT NULL DEFAULT 0
-                            CHECK (timeSpentSeconds >= 0), -- time spent per task
-
-                        PRIMARY KEY ("uName", taskNumber),
-
-                        FOREIGN KEY ("uName")
-                            REFERENCES "USER_PROFILE"("uName")
-                            ON DELETE CASCADE
-)
+CREATE OR REPLACE VIEW "LEADERBOARD" AS
+SELECT
+    ROW_NUMBER() OVER (ORDER BY points DESC, "UID") AS rank,
+    "UID" AS "uid",
+    points,
+    "avatarID" AS "avatarID"
+FROM "USER_PROFILE";
 
 COMMIT;

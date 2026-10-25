@@ -1,12 +1,12 @@
 import "./Puzzle.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
 
 import mascotRobot from "../../assets/mascot_default_animation.gif";
-import pointGem from "../../assets/pointGem.gif";
-import default_profile_icon_darkmode from "../../assets/default_profile_icon_darkmode.png";
-import settings_gear_icon_darkmode from "../../assets/settings_gear_icon_darkmode.png";
 import testVideo from "../../assets/intro_scene_interim.mp4"
+import TopRightControls from "../../components/TopRightControls.jsx";
+import { useProgress } from "../../context/ProgressContext.js";
 
 const TRACKER_LABELS = [
   "HULL",
@@ -20,32 +20,7 @@ const TRACKER_LABELS = [
 ];
 
 const TOTAL_TASKS = TRACKER_LABELS.length;
-
-function DiamondIcon() {
-  return <img src={pointGem} alt="Point Gem" width="50" height="50" />;
-}
-
-function UserIcon() {
-  return (
-      <img
-          src={default_profile_icon_darkmode}
-          alt="Profile Icon"
-          width="50"
-          height="50"
-      />
-  );
-}
-
-function SettingsIcon() {
-  return (
-      <img
-          src={settings_gear_icon_darkmode}
-          alt="Settings Icon"
-          width="50"
-          height="50"
-      />
-  );
-}
+const COURSE_ID = "mars-operations";
 
 function MissionStatusTracker({
                                 currentIndex = 0,
@@ -322,7 +297,7 @@ const missionContents = [
     codeParts: [
       {
         type: "text",
-        value: "#include <iostream>\nusing namespace std;\n\nint oxygenLevel = 30;\nbool isBreached =true;\n\n\///TODO: COMPLETE THE WELDING FUNCTION\nvoid weldMore() {\n\t//(1) INCREASE oxygenLevel BY 25\n\t",
+        value: "#include <iostream>\nusing namespace std;\n\nint oxygenLevel = 30;\nbool isBreached =true;\n\n//TODO: COMPLETE THE WELDING FUNCTION\nvoid weldMore() {\n\t//(1) INCREASE oxygenLevel BY 25\n\t",
       },
       {
         type: "input",
@@ -423,8 +398,8 @@ function ExercisePanel({
 
 function MissionPanel({
   mission,
-  value,
-  setValue,
+  value: _value,
+  setValue: _setValue,
   answers,
   setAnswers,
   onSubmit,
@@ -544,7 +519,12 @@ function MissionPanel({
 
 export default function Puzzle() {
   const navigate = useNavigate();
-
+  const { isAuthenticated } = useAuth0();
+  const {
+    loadProgress,
+    saveProgress,
+    recordAttempt,
+  } = useProgress();
   const [currentTaskIndex, setCurrentTaskIndex] = useState(0);
   const [completedTaskIndex, setCompletedTaskIndex] = useState(() => {
     const saved = localStorage.getItem("completedTaskIndex");
@@ -568,6 +548,7 @@ export default function Puzzle() {
   const [missionInput, setMissionInput] = useState("");
   const [missionAnswers, setMissionAnswers] = useState({});
   const [missionPassed, setMissionPassed] = useState(false);
+  const [progressLoaded, setProgressLoaded] = useState(false);
 
   const [terminalOutput, setTerminalOutput] = useState([
     "Mission systems online...",
@@ -580,15 +561,69 @@ export default function Puzzle() {
   const tutorialPreviouslyCompleted = completedTutorials.includes(currentTaskIndex);
   const currentExercise = exerciseContents[currentTaskIndex];
   const currentMission = missionContents[currentTaskIndex];
+  const tutorialDisplayText = tutorialPreviouslyCompleted
+    ? currentTutorial.text
+    : displayedTutorialText;
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setProgressLoaded(true);
+      return;
+    }
+
+    let cancelled = false;
+    loadProgress(COURSE_ID).then((serverProgress) => {
+      if (cancelled) {
+        return;
+      }
+
+      if (serverProgress) {
+        setCurrentTaskIndex(serverProgress.currentTaskIndex);
+        setCompletedTaskIndex(serverProgress.completedTaskIndex);
+        setCompletedTutorials(serverProgress.completedTutorials);
+        setShowIntroScene(!serverProgress.introSeen);
+      }
+      // oxlint-disable-next-line react/set-state-in-effect
+      setProgressLoaded(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, loadProgress]);
+
+  async function saveCurrentProgress(updates) {
+    if (!isAuthenticated) {
+      return;
+    }
+
+    try {
+      await saveProgress(COURSE_ID, updates);
+    } catch (error) {
+      console.error("Unable to save puzzle progress:", error);
+    }
+  }
+
+  function recordTaskAttempt(taskIndex, attempt) {
+    if (!isAuthenticated) {
+      return;
+    }
+
+    recordAttempt(COURSE_ID, taskIndex, attempt).catch((error) => {
+      console.error("Unable to record task attempt:", error);
+    });
+  }
 
   useEffect(() => {
     const alreadyCompleted = completedTutorials.includes(currentTaskIndex);
     
-    if(alreadyCompleted) {
-      setDisplayedTutorialText(currentTutorial.text);
+    if (!progressLoaded || alreadyCompleted) {
       return;
     }
 
+    // Reset task-specific state when the selected task changes.
+    // oxlint-disable-next-line react/set-state-in-effect
     setShowMissionScene(false);
     setExercisePassed(false);
     setExerciseAnswers({});
@@ -621,9 +656,12 @@ export default function Puzzle() {
 
     return () => window.clearInterval(interval);
   }, [
+    currentTaskIndex,
+    completedTutorials,
     currentTask.taskNumber,
     currentTask.title,
     currentTutorial.text,
+    progressLoaded,
   ]);
 
   const handleExerciseSubmit = () => {
@@ -668,6 +706,12 @@ export default function Puzzle() {
         "completedTutorials",
         JSON.stringify(updatedTutorials)
       );
+      saveCurrentProgress({ completedTutorials: updatedTutorials });
+      recordTaskAttempt(currentTaskIndex, {
+        status: "completed",
+        score: 1,
+        answers: exerciseAnswers,
+      });
 
       setShowMissionScene(true);
 
@@ -678,6 +722,11 @@ export default function Puzzle() {
         "[MISSION COMMAND] Proceed to the mission objective.",
       ]);
     } else {
+      recordTaskAttempt(currentTaskIndex, {
+        status: "failed",
+        score: 0,
+        answers: exerciseAnswers,
+      });
       setTerminalOutput((previous) => [
         ...previous,
         "> training module submitted",
@@ -712,6 +761,14 @@ export default function Puzzle() {
     );
 
     setCurrentTaskIndex(nextTask);
+    saveCurrentProgress({
+      currentTaskIndex: nextTask,
+      completedTaskIndex: newCompletedIndex,
+    });
+    recordTaskAttempt(currentTaskIndex, {
+      status: "completed",
+      score: 1,
+    });
   };
 
   if (showIntroScene) {
@@ -721,10 +778,11 @@ export default function Puzzle() {
       }`}
       onTransitionEnd={(event) => {
         if (
-          event.target == event.currentTarget &&
+        event.target === event.currentTarget &&
           isIntroFading
         ) {
           localStorage.setItem("introSeen", "true");
+          saveCurrentProgress({ introSeen: true });
           setShowIntroScene(false);
         }
       }}
@@ -739,7 +797,7 @@ export default function Puzzle() {
         </video>
       </main>
     );
-  };
+  }
 
   const handleMissionSubmit = () => {
     const answerParts = currentMission.codeParts.filter(
@@ -774,6 +832,12 @@ export default function Puzzle() {
         "completedTutorials",
         JSON.stringify(updatedTutorials)
       );
+      saveCurrentProgress({ completedTutorials: updatedTutorials });
+      recordTaskAttempt(currentTaskIndex, {
+        status: "completed",
+        score: 1,
+        answers: missionAnswers,
+      });
 
       // const newCompletedIndex = Math.max(
       //   completedTaskIndex,
@@ -793,6 +857,11 @@ export default function Puzzle() {
         "[SUCCESS] Mission objective completed."
       ]);
     } else {
+      recordTaskAttempt(currentTaskIndex, {
+        status: "failed",
+        score: 0,
+        answers: missionAnswers,
+      });
       setTerminalOutput((previous) => [
         ...previous,
         "> mission command executed",
@@ -835,28 +904,8 @@ export default function Puzzle() {
             />
           </div>
 
-          <div className="puzzle-header__right">
-            <div className="credits" aria-label="points">
-              <DiamondIcon />
-              <span className="credits__text">POINTS HERE</span>
-            </div>
-
-            <button
-                className="icon-btn"
-                aria-label="Open profile"
-                type="button"
-                onClick={() => navigate("/Profile")}
-            >
-              <UserIcon />
-            </button>
-
-            <button
-                className="icon-btn"
-                aria-label="Open settings"
-                type="button"
-            >
-              <SettingsIcon />
-            </button>
+          <div className="puzzle-header__right page-top-controls">
+            <TopRightControls />
           </div>
         </header>
 
@@ -1029,7 +1078,7 @@ export default function Puzzle() {
                 </div>
 
                 <div className="transmission__body">
-                  {displayedTutorialText}
+                  {tutorialDisplayText}
 
                 </div>
               </div>

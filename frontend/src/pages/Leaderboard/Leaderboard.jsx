@@ -1,20 +1,111 @@
 import './Leaderboard.css';
+import { useEffect, useState } from "react";
+import { useAuth0 } from "@auth0/auth0-react";
 import { useNavigate } from "react-router-dom";
 import backBtn from "../../assets/button_back.png";
+import TopRightControls from "../../components/TopRightControls.jsx";
+import defaultProfileIcon from "../../assets/default_profile_icon_darkmode.png";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const avatarImages = Array.from({ length: 7 }, (_, index) => (
+    new URL(`../../assets/Avatar${index + 1}.png`, import.meta.url).href
+));
 
 export default function Leaderboard() {
     const navigate = useNavigate();
+    const { getAccessTokenSilently, isAuthenticated } = useAuth0();
+    const [entries, setEntries] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            // oxlint-disable-next-line react/set-state-in-effect
+            setLoading(false);
+            return;
+        }
+
+        let cancelled = false;
+        getAccessTokenSilently()
+            .then((token) => fetch(`${API_URL}/api/leaderboard?limit=50`, {
+                headers: { Authorization: `Bearer ${token}` },
+            }))
+            .then(async (response) => {
+                const body = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(body.message || "Unable to load leaderboard");
+                }
+                return body.leaderboard;
+            })
+            .then((leaderboard) => {
+                if (!cancelled) {
+                    setEntries(leaderboard);
+                    setError("");
+                }
+            })
+            .catch((requestError) => {
+                if (!cancelled) {
+                    setError(requestError.message);
+                }
+            })
+            .finally(() => {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [getAccessTokenSilently, isAuthenticated]);
 
     return (
-        <div>
+        <main className="leaderboard-page">
+            <div className="page-top-controls"><TopRightControls /></div>
             <div className="back-button">
-                <button 
+                <button
                 onClick={() => navigate(-1)}>
-                    <img src={backBtn} width="150"></img>
+                    <img src={backBtn} alt="Go back" width="150" />
                 </button>
             </div>
 
-            <h1>Leaderboard Page</h1>
-        </div>
+            <section className="leaderboard-card">
+                <h1>Leaderboard</h1>
+                {loading && <p className="leaderboard-message">Loading leaderboard...</p>}
+                {!loading && error && <p className="leaderboard-message leaderboard-error" role="alert">{error}</p>}
+                {!loading && !error && entries.length === 0 && (
+                    <p className="leaderboard-message">No scores have been recorded yet.</p>
+                )}
+                {!loading && !error && entries.length > 0 && (
+                    <table className="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Rank</th>
+                                <th scope="col">User</th>
+                                <th scope="col">Points</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {entries.map((entry) => (
+                                <tr key={entry.uid}>
+                                    <td className="leaderboard-rank">#{entry.rank}</td>
+                                    <td>
+                                        <div className="leaderboard-user">
+                                            <img
+                                                className="leaderboard-avatar"
+                                                src={avatarImages[entry.avatarID - 1] || defaultProfileIcon}
+                                                alt=""
+                                            />
+                                            <span className="leaderboard-uid">{entry.uid}</span>
+                                        </div>
+                                    </td>
+                                    <td className="leaderboard-points">{entry.points} POINTS</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+            </section>
+        </main>
     );
 }

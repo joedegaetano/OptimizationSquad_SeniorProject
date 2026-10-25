@@ -6,22 +6,8 @@ import leaderboardBtn from "../../assets/button_leaderboard.png";
 import profileBtn from "../../assets/button_profile.png";
 import shopBtn from "../../assets/button_shop.png";
 import startBtn from "../../assets/button_start.png";
-import pointGem from '../../assets/pointGem.gif';
-import default_profile_icon_darkmode from '../../assets/default_profile_icon_darkmode.png';
-import settings_gear_icon_darkmode from '../../assets/settings_gear_icon_darkmode.png';
 import LoginModal from '../../components/LoginModal';
-
-function DiamondIcon() {
-  return <img src={pointGem} alt="Point Gem" width="50" height="50" />;
-}
-
-function UserIcon() {
-  return <img src={default_profile_icon_darkmode} alt="Profile Icon" width="50" height="50" />;
-}
-
-function SettingsIcon() {
-  return <img src={settings_gear_icon_darkmode} alt="Settings Icon" width="50" height="50" />;
-}
+import TopRightControls from '../../components/TopRightControls.jsx';
 
 const menuItems = [
   { image: startBtn, route: "/Puzzle", alt: "Start Operation to Mars" },
@@ -30,14 +16,39 @@ const menuItems = [
   { image: shopBtn, route: "/Shop", alt: "Shop" }
 ];
 
+const bypassAuth =
+    import.meta.env.DEV && import.meta.env.VITE_BYPASS_AUTH === "true";
+
 export default function Menu() {
     const navigate = useNavigate();
-    const { isAuthenticated, isLoading } = useAuth0();
+    const { error: authError, isAuthenticated, isLoading, loginWithRedirect } = useAuth0();
     const [loginOpen, setLoginOpen] = useState(false);
+    const [loginError, setLoginError] = useState("");
+    const [loginPending, setLoginPending] = useState(false);
+    const hasAccess = bypassAuth || isAuthenticated;
+    const displayedLoginError = loginError || authError?.message;
+
+    async function handleLogin() {
+        setLoginError("");
+        setLoginPending(true);
+
+        try {
+            await loginWithRedirect({
+                authorizationParams: {
+                    redirect_uri: window.location.origin,
+                    audience: import.meta.env.VITE_AUTH0_AUDIENCE,
+                },
+            });
+        } catch (error) {
+            console.error("Unable to start Auth0 login:", error);
+            setLoginPending(false);
+            setLoginError("Unable to start login. Check the browser console for details.");
+        }
+    }
 
     // All menu buttons use this check before navigating.
     function handleMenuClick(route) {
-        if (!isAuthenticated) {
+        if (!hasAccess) {
             setLoginOpen(true);
             return;
         }
@@ -46,33 +57,27 @@ export default function Menu() {
 
     return (
         <main className="menu-page">
-            <div className="account">
-                {isAuthenticated ? (
+            <div className={hasAccess ? "page-top-controls" : "account"}>
+                {hasAccess ? (
                     <>
-                        <div className="credits" aria-label="points here">
-                            <DiamondIcon />
-                            <span>POINTS HERE</span>
-                        </div>
-
-                        <button aria-label="Open profile" onClick={() => handleMenuClick("/Profile")}>
-                            <UserIcon />
-                        </button>
-
-                        <button aria-label="Open settings">
-                            <SettingsIcon />
-                        </button>
+                        <TopRightControls onNavigate={handleMenuClick} />
                     </>
                 ) : (
                     <button
                         type="button"
                         className="login-button"
-                        disabled={isLoading}
-                        onClick={() => setLoginOpen(true)}
+                        onClick={handleLogin}
                     >
-                        {isLoading ? 'Checking login…' : 'Login'}
+                        {loginPending ? "Redirecting…" : "Login"}
                     </button>
                 )}
             </div>
+
+            {displayedLoginError && (
+                <p className="login-error" role="alert">
+                    {displayedLoginError}
+                </p>
+            )}
 
             <h1 className="menu-title">LOOP &amp; LEARN C++</h1>
 
@@ -81,7 +86,7 @@ export default function Menu() {
                     <button
                         className="menu-button"
                         key={item.alt}
-                        disabled={isLoading}
+                        disabled={isLoading && !bypassAuth}
                         onClick={() => handleMenuClick(item.route)}
                     >
                         <img src={item.image} alt={item.alt} />
@@ -89,7 +94,7 @@ export default function Menu() {
                 ))}
             </div>
 
-            {loginOpen && !isAuthenticated && (
+            {loginOpen && !hasAccess && (
                 <LoginModal onClose={() => setLoginOpen(false)} />
             )}
         </main>
