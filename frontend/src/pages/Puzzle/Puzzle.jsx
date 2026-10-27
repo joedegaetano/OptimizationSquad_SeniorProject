@@ -4,11 +4,11 @@ import { useNavigate } from "react-router-dom";
 import Editor, { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
 
-import mascotRobot from "../../assets/temp_AIgen_Mascot.png";
+import mascotRobot from "../../assets/mascot_default_animation.gif";
 import pointGem from "../../assets/pointGem.gif";
 import default_profile_icon_darkmode from "../../assets/default_profile_icon_darkmode.png";
 import settings_gear_icon_darkmode from "../../assets/settings_gear_icon_darkmode.png";
-import testVideo from "../../assets/test.mp4"
+import testVideo from "../../assets/intro_scene_interim.mp4"
 
 // Bundle Monaco locally instead of loading it from the CDN
 loader.config({ monaco });
@@ -292,27 +292,21 @@ const exerciseContents = [
     codeParts: [
       {
         type: "text",
-        value: "int oxygenLevel = 18;\n\n",
+        value: "int fuel = 80;\n\n",
+      },
+      {
+        type: "text",
+        value: "if (fuel ",
       },
       {
         type: "select",
         id: "conditionKeyword",
-        options: ["-- select --", "if", "while", "for", "switch"],
-        correct: "if",
+        options: ["-- select --", "<", ">=", "=="],
+        correct: ">=",
       },
       {
         type: "text",
-        value: " (oxygenLevel ",
-      },
-      {
-        type: "select",
-        id: "comparisonOperator",
-        options: ["-- select --", "<", ">", "==", "!="],
-        correct: "<",
-      },
-      {
-        type: "text",
-        value: " 20) {\n    activateHullPatch();\n}",
+        value: "50) {\n\tcout << 'Landing Approved!'; \n} else { \n\tcout << 'Find more fuel!';\n} ",
       },
     ],
   },
@@ -331,6 +325,18 @@ const missionContents = [
       "Enter the command required to activate the emergency hull patch.",
     placeholder: "Type command here...",
     correctAnswer: "password",
+
+    codeParts: [
+      {
+        type: "text",
+        value: "#include <iostream>\nusing namespace std;\n\nint oxygenLevel = 30;\nbool isBreached =true;\n\n\///TODO: COMPLETE THE WELDING FUNCTION\nvoid weldMore() {\n\t//(1) INCREASE oxygenLevel BY 25\n\t",
+      },
+      {
+        type: "input",
+        id: "passwordValue",
+        correctAnswer: "password",
+      },
+    ],
   },
   null,
   null,
@@ -340,6 +346,16 @@ const missionContents = [
   null,
   null,
 ];
+
+// Starter code shown in the editor, built from the mission's text codeParts
+function getStarterCode(mission) {
+  return (
+    mission?.codeParts
+      ?.filter((part) => part.type === "text")
+      .map((part) => part.value)
+      .join("") ?? ""
+  );
+}
 
 function ExercisePanel({
                          exercise,
@@ -457,22 +473,23 @@ function MissionPanel({
           </div>
         </div>
 
-        <button
-          type="button"
-          className="exercise-submit"
-          onClick={onSubmit}
-        >
-          EXECUTE
-        </button>
+        <div className="mission-panel__buttons">
+          <button
+            type="button"
+            className="exercise-submit"
+            onClick={onSubmit}
+          >
+            EXECUTE
+          </button>
 
-        <button 
-          type="button" 
-          className="exercise-submit" 
-          onClick={returnToTutorial}              
-        > 
-          VIEW TUTORIAL
-        </button>
-
+          <button 
+            type="button" 
+            className="exercise-submit" 
+            onClick={returnToTutorial}              
+          > 
+            VIEW TUTORIAL
+          </button>
+        </div>
       </div>
 
       <div className="mission-input">
@@ -534,6 +551,10 @@ export default function Puzzle() {
   const currentMission = missionContents[currentTaskIndex];
 
   useEffect(() => {
+    setMissionInput(getStarterCode(currentMission));
+  }, [currentMission]);
+
+  useEffect(() => {
     const alreadyCompleted = completedTutorials.includes(currentTaskIndex);
     
     if(alreadyCompleted) {
@@ -544,7 +565,6 @@ export default function Puzzle() {
     setShowMissionScene(false);
     setExercisePassed(false);
     setExerciseAnswers({});
-    setMissionInput("");
     setMissionPassed(false);
 
     setTerminalOutput([
