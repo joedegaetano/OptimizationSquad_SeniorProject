@@ -2,11 +2,17 @@ import "./Puzzle.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
+import Editor, { loader } from "@monaco-editor/react";
+import * as monaco from "monaco-editor";
 
 import mascotRobot from "../../assets/mascot_default_animation.gif";
 import testVideo from "../../assets/intro_scene_interim.mp4"
 import TopRightControls from "../../components/TopRightControls.jsx";
 import { useProgress } from "../../context/ProgressContext.js";
+
+loader.config({ monaco });
+
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 const TRACKER_LABELS = [
   "HULL",
@@ -191,23 +197,52 @@ const tutorialContents = [
     transmissionId: "MC-001",
     sender: "MISSION COMMAND",
     title: "HULL BREACH RESPONSE",
-    text: `Your objective is to inspect the damaged hull system and determine which 
-    conditional logic should be used to stop the oxygen loss.
-    
-    In C++, conditions allow your program to make decisions based on whether something is true or false. 
-    The if statement runs code when a condition is true, else if checks another condition, and else runs when the previous conditions are false.
+    text: `MISSION BRIEFING
 
-    Comparison Operators:
-    == Equal to
-    != Not equal to
-    > Greater than
-    < Less than
-    >= Greater than or equal to
-    <= Less than or equal to
+The hull is losing oxygen. Your first job is to make the program choose the correct response.
 
-    Remember: == compares values, while = assigns a value to a variable. 
+In C++, an if statement asks a true-or-false question. If the condition is true, the code inside the if block runs. Otherwise, the else block runs.
 
-    Select the appropriate response to output “Landing Approved!”`,
+Example:
+if (condition) {
+    // emergency response
+} else {
+    // normal response
+}
+
+For this repair:
+1. oxygenLevel stores the current oxygen reading.
+2. 50 is the minimum safe oxygen level.
+3. If oxygenLevel is below 50, the hull patch must activate.
+4. If oxygenLevel is 50 or higher, the hull is stable.
+
+The comparison operator must describe the decision:
+<   means less than
+>=  means greater than or equal to
+==  means exactly equal to
+
+REPAIR COMMANDS
+
+The welding function must add oxygen to the existing reading. In C++, use:
+1. = assigns a value. This sets the reading to a specific value:
+oxygenLevel = 30;
+
+2. += adds to the current value. This changes 30 to 55:
+oxygenLevel += 25;
+
+3. == compares two values. It asks whether they are equal; it does not change the variable.
+
+The mission uses += because the hull needs 25 oxygen points added to its current level. Do not replace the current reading with a new value.
+
+INTERACTIVE PRACTICE
+
+Complete both missing operators in the code panel. Before you submit, consider:
+1. Which variable contains the oxygen reading?
+2. What value is the safe-oxygen threshold?
+3. Which operator means "below"?
+4. Which operator adds 25 to the current oxygenLevel instead of replacing it?
+
+Choose the comparison operator and the repair operator. Do not change the variable, number, or messages. The correct choices make the first branch run when oxygen is too low and increase the current oxygenLevel by 25.`,
   },
   {
     transmissionId: "MC-002",
@@ -256,25 +291,35 @@ const tutorialContents = [
 const exerciseContents = [
   {
     instructions:
-        "Complete the conditional so the hull patch activates when oxygen is too low.",
+        "PRACTICE: Choose two operators: one must test whether oxygenLevel is below 50, and the other must add 25 to the existing oxygenLevel. Consider what each operator does, change only the missing operators, then select SUBMIT.",
     codeParts: [
       {
         type: "text",
-        value: "int fuel = 80;\n\n",
+        value: "int oxygenLevel = 30;\n\n",
       },
       {
         type: "text",
-        value: "if (fuel ",
+        value: "if (oxygenLevel ",
       },
       {
         type: "select",
         id: "conditionKeyword",
         options: ["-- select --", "<", ">=", "=="],
-        correct: ">=",
+        correct: "<",
       },
       {
         type: "text",
-        value: "50) {\n\tcout << 'Landing Approved!'; \n} else { \n\tcout << 'Find more fuel!';\n} ",
+        value: "50) {\n\toxygenLevel ",
+      },
+      {
+        type: "select",
+        id: "repairOperator",
+        options: ["-- select --", "=", "+=", "=="],
+        correct: "+=",
+      },
+      {
+        type: "text",
+        value: " 25;\n\tcout << \"Hull Patch Activated!\";\n} else {\n\tcout << \"Oxygen Level Stable.\";\n}",
       },
     ],
   },
@@ -290,19 +335,14 @@ const exerciseContents = [
 const missionContents = [
   {
     instructions:
-      "Enter the command required to activate the emergency hull patch.",
-    placeholder: "Type command here...",
-    correctAnswer: "password",
+      "MISSION OBJECTIVE: Replace the comment in the welding function with the one C++ statement that restores 25 oxygen points. Use += to add to the existing oxygenLevel value; do not use = to replace it. Run the program with EXECUTE. REMEMBER: = replaces a value, += adds to the current value, and == only compares values.",
+    placeholder: "Replace the comment with the C++ statement...",
+    correctAnswer: "55",
 
     codeParts: [
       {
         type: "text",
-        value: "#include <iostream>\nusing namespace std;\n\nint oxygenLevel = 30;\nbool isBreached =true;\n\n//TODO: COMPLETE THE WELDING FUNCTION\nvoid weldMore() {\n\t//(1) INCREASE oxygenLevel BY 25\n\t",
-      },
-      {
-        type: "input",
-        id: "passwordValue",
-        correctAnswer: "password",
+        value: "#include <iostream>\nusing namespace std;\n\nint oxygenLevel = 30;\nbool isBreached = true;\n\n// COMPLETE THE WELDING FUNCTION\nvoid weldMore() {\n\t// Replace this comment with the repair statement.\n}\n\nint main() {\n\tweldMore();\n\tcout << oxygenLevel;\n}\n",
       },
     ],
   },
@@ -314,6 +354,15 @@ const missionContents = [
   null,
   null,
 ];
+
+function getStarterCode(mission) {
+  return (
+    mission?.codeParts
+      ?.filter((part) => part.type === "text")
+      .map((part) => part.value)
+      .join("") ?? ""
+  );
+}
 
 function ExercisePanel({
                          exercise,
@@ -398,10 +447,8 @@ function ExercisePanel({
 
 function MissionPanel({
   mission,
-  value: _value,
-  setValue: _setValue,
-  answers,
-  setAnswers,
+  value,
+  setValue,
   onSubmit,
   returnToTutorial,
 }) {
@@ -447,64 +494,26 @@ function MissionPanel({
             className="exercise-submit" 
             onClick={returnToTutorial}              
           > 
-            VIEW TUTORIAL
+            VIEW REPAIR GUIDE
           </button>
         </div>
       </div>
 
-      <pre className="mission-code">
-        {mission.codeParts?.map((part, index) => {
-          if (part.type === "text") {
-            return (
-              <span key={index}>
-                {part.value}
-              </span>
-            );
-          }  
-          if (part.type === "select") {
-            return (
-              <select
-                key={part.id}
-                className="code-dropdown"
-                value={answers[part.id] ?? ""}
-                onChange={(e) =>
-                  setAnswers((prev) => ({
-                    ...prev,
-                    [part.id]: e.target.value,
-                  }))
-                }
-              >
-                {part.options.map((option) => (
-                  <option
-                    key={option}
-                    value={option === "-- select --" ? "" : option}
-                  >
-                    {option}
-                  </option>
-                ))}
-              </select>
-            );
-          }
-          if (part.type === "input") {
-            return (
-              <input 
-                key={part.id}
-                className="code-dropdown"
-                type="text"
-                value={answers[part.id] ?? ""}
-                onChange={(e) =>
-                  setAnswers((prev) => ({
-                    ...prev,
-                    [part.id]: e.target.value
-                  }))
-                }
-                placeholder="Type your answer"
-              />
-            );
-          }
-        return null;
-        })}
-      </pre>
+      <div className="mission-input">
+        <Editor
+          height="100%"
+          language="cpp"
+          theme="vs-dark"
+          value={value}
+          onChange={(nextValue) => setValue(nextValue ?? "")}
+          options={{
+            minimap: { enabled: false },
+            contextmenu: false,
+            scrollBeyondLastLine: false,
+            automaticLayout: true,
+          }}
+        />
+      </div>
       
       {/* THIS ACCEPTS TEXT INPUT
       <textarea
@@ -515,6 +524,26 @@ function MissionPanel({
       /> */}
     </div>
   );
+}
+
+function TutorialBody({ text }) {
+  const lines = text.split("\n");
+
+  return lines.map((line, index) => {
+    const trimmedLine = line.trim();
+    const isCodeLine =
+      /^(if \(.*\)|else \{|}|\/\/|oxygenLevel (?:=|\+=))/.test(trimmedLine);
+
+    return (
+      <span
+        key={`${index}-${line}`}
+        className={isCodeLine ? "transmission__code-line" : undefined}
+      >
+        {line}
+        {index < lines.length - 1 ? "\n" : ""}
+      </span>
+    );
+  });
 }
 
 export default function Puzzle() {
@@ -546,7 +575,6 @@ export default function Puzzle() {
   const [exerciseAnswers, setExerciseAnswers] = useState({});
 
   const [missionInput, setMissionInput] = useState("");
-  const [missionAnswers, setMissionAnswers] = useState({});
   const [missionPassed, setMissionPassed] = useState(false);
   const [progressLoaded, setProgressLoaded] = useState(false);
 
@@ -614,6 +642,12 @@ export default function Puzzle() {
       console.error("Unable to record task attempt:", error);
     });
   }
+
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    setMissionInput(getStarterCode(currentMission));
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTaskIndex]);
 
   useEffect(() => {
     const alreadyCompleted = completedTutorials.includes(currentTaskIndex);
@@ -799,21 +833,40 @@ export default function Puzzle() {
     );
   }
 
-  const handleMissionSubmit = () => {
-    const answerParts = currentMission.codeParts.filter(
-      (part) => part.type === "input" || part.type === "select"
-    );
+  const handleMissionSubmit = async () => {
+    if (!currentMission) {
+      return;
+    }
 
-    const isCorrect =
-      answerParts.length > 0 &&
-      answerParts.every(
-        (part) => missionAnswers[part.id]?.trim() === part.correctAnswer
-      );
-    
-    // if (!currentMission) {
-    //   return;
-    // }
-    // const isCorrect = missionInput.trim() === currentMission.correctAnswer;
+    setTerminalOutput((previous) => [...previous, "> compiling and running..."]);
+
+    let result;
+    try {
+      const response = await fetch(`${API_URL}/api/run`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: missionInput }),
+      });
+      result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Code execution failed");
+      }
+    } catch (error) {
+      setTerminalOutput((previous) => [
+        ...previous,
+        `[ERROR] Could not run code: ${error.message}`,
+      ]);
+      return;
+    }
+
+    const output = (result.output || "").replace(/\r/g, "").trim();
+    setTerminalOutput((previous) => [
+      ...previous,
+      ...(output ? output.split("\n") : []),
+      ...(result.errorCode ? [`[${result.errorCode}] exit code ${result.exitCode}`] : []),
+    ]);
+
+    const isCorrect = result.success && output === currentMission.correctAnswer;
 
     if (isCorrect) {
       setMissionPassed(true);
@@ -836,7 +889,7 @@ export default function Puzzle() {
       recordTaskAttempt(currentTaskIndex, {
         status: "completed",
         score: 1,
-        answers: missionAnswers,
+        answers: { source: missionInput },
       });
 
       // const newCompletedIndex = Math.max(
@@ -860,7 +913,7 @@ export default function Puzzle() {
       recordTaskAttempt(currentTaskIndex, {
         status: "failed",
         score: 0,
-        answers: missionAnswers,
+        answers: { source: missionInput },
       });
       setTerminalOutput((previous) => [
         ...previous,
@@ -965,8 +1018,6 @@ export default function Puzzle() {
                     mission={currentMission}
                     value={missionInput}
                     setValue={setMissionInput}
-                    answers={missionAnswers}
-                    setAnswers={setMissionAnswers}
                     onSubmit={handleMissionSubmit}
                     returnToTutorial={returnToTutorial}
                   />
@@ -1078,7 +1129,7 @@ export default function Puzzle() {
                 </div>
 
                 <div className="transmission__body">
-                  {tutorialDisplayText}
+                  <TutorialBody text={tutorialDisplayText} />
 
                 </div>
               </div>
