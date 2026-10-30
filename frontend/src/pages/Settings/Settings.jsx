@@ -1,0 +1,195 @@
+import "./Settings.css";
+import { useEffect, useState } from "react";
+import { useAuth0 } from "@auth0/auth0-react";
+import { useNavigate } from "react-router-dom";
+import backBtn from "../../assets/button_back.png";
+import { useUserProfile } from "../../context/UserProfileContext.js";
+import { useProgress } from "../../context/ProgressContext.js";
+import TopRightControls from "../../components/TopRightControls.jsx";
+
+const avatars = Array.from({ length: 7 }, (_, index) => ({
+    id: index + 1,
+    src: new URL(`../../assets/Avatar${index + 1}.png`, import.meta.url).href,
+}));
+
+function getInitialTheme() {
+    const savedTheme = localStorage.getItem("theme");
+    return savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
+}
+
+export default function Settings() {
+    const navigate = useNavigate();
+    const { user, isAuthenticated } = useAuth0();
+    const { profile, profileError, updateAvatar } = useUserProfile();
+    const { resetProgress } = useProgress();
+    const [theme, setTheme] = useState(getInitialTheme);
+    const [selectedAvatarID, setSelectedAvatarID] = useState(null);
+    const [avatarError, setAvatarError] = useState("");
+    const [savingAvatar, setSavingAvatar] = useState(false);
+    const [resetError, setResetError] = useState("");
+    const [resettingProgress, setResettingProgress] = useState(false);
+
+    useEffect(() => {
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem("theme", theme);
+    }, [theme]);
+
+    function handleAvatarChange(avatarID) {
+        setAvatarError("");
+        setSelectedAvatarID(avatarID);
+    }
+
+    const currentAvatarID = selectedAvatarID ?? profile?.avatarID ?? null;
+
+    async function handleSaveAvatar() {
+        if (currentAvatarID === null || currentAvatarID === profile?.avatarID) {
+            return;
+        }
+
+        setAvatarError("");
+        setSavingAvatar(true);
+        try {
+            await updateAvatar(currentAvatarID);
+        } catch (error) {
+            setAvatarError(error.message);
+        } finally {
+            setSavingAvatar(false);
+        }
+    }
+
+    async function handleResetProgress() {
+        if (!isAuthenticated) {
+            setResetError("You must be signed in to reset progress.");
+            return;
+        }
+
+        const confirmed = window.confirm(
+            "Reset all progress and attempt history? This cannot be undone.",
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        setResetError("");
+        setResettingProgress(true);
+
+        try {
+            await resetProgress();
+            localStorage.removeItem("completedTaskIndex");
+            localStorage.removeItem("completedTutorials");
+            localStorage.removeItem("introSeen");
+        } catch (error) {
+            setResetError(error.message);
+        } finally {
+            setResettingProgress(false);
+        }
+    }
+
+    const displayName = user?.name || user?.nickname || "Guest";
+    const email = user?.email || "Not available";
+    const username = user?.username || user?.nickname || user?.email || "Not available";
+
+    return (
+        <main className="settings-page">
+            <div className="page-top-controls"><TopRightControls /></div>
+            <button className="settings-back-button" onClick={() => navigate(-1)} aria-label="Go back">
+                <img src={backBtn} alt="" width="150" />
+            </button>
+
+            <section className="settings-card">
+                <h1>User Settings</h1>
+
+                <section className="settings-section">
+                    <h2>Choose your avatar</h2>
+                    <div className="avatar-grid" role="radiogroup" aria-label="Choose your avatar">
+                        {avatars.map((avatar) => (
+                            <button
+                                className={`avatar-option ${currentAvatarID === avatar.id ? "selected" : ""}`}
+                                key={avatar.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={currentAvatarID === avatar.id}
+                                disabled={!isAuthenticated || savingAvatar}
+                                onClick={() => handleAvatarChange(avatar.id)}
+                            >
+                                <img src={avatar.src} alt={`Avatar ${avatar.id}`} />
+                            </button>
+                        ))}
+                    </div>
+                    <button
+                        className="save-avatar-button"
+                        type="button"
+                        disabled={
+                            !isAuthenticated ||
+                            savingAvatar ||
+                            currentAvatarID === null ||
+                            currentAvatarID === profile?.avatarID
+                        }
+                        onClick={handleSaveAvatar}
+                    >
+                        {savingAvatar ? "Saving..." : "Save avatar"}
+                    </button>
+                    {avatarError && <p className="settings-error" role="alert">{avatarError}</p>}
+                    {profileError && <p className="settings-error" role="alert">{profileError}</p>}
+                </section>
+
+                <section className="settings-section account-details">
+                    <h2>Your information</h2>
+                    <dl>
+                        <div><dt>Name</dt><dd>{displayName}</dd></div>
+                        <div><dt>Email</dt><dd>{email}</dd></div>
+                        <div><dt>Username</dt><dd>{username}</dd></div>
+                        <div><dt>Points</dt><dd>{profile?.points ?? 0}</dd></div>
+                        <div>
+                            <dt>Your avatar</dt>
+                            <dd>
+                                {profile ? (
+                                    <img
+                                        className="current-avatar"
+                                        src={avatars[profile.avatarID - 1]?.src}
+                                        alt="Your avatar"
+                                    />
+                                ) : (
+                                    "Not selected"
+                                )}
+                            </dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section className="settings-section">
+                    <h2>Appearance</h2>
+                    <div className="theme-options" role="radiogroup" aria-label="Choose a color theme">
+                        {["light", "dark"].map((option) => (
+                            <label key={option} className={`theme-option ${theme === option ? "selected" : ""}`}>
+                                <input
+                                    type="radio"
+                                    name="theme"
+                                    value={option}
+                                    checked={theme === option}
+                                    onChange={() => setTheme(option)}
+                                />
+                                {option === "light" ? "Light mode" : "Dark mode"}
+                            </label>
+                        ))}
+                    </div>
+                </section>
+
+                <section className="settings-section settings-danger-zone">
+                    <h2>Reset progress</h2>
+                    <p>Delete your saved checkpoint and all previous task attempts.</p>
+                    <button
+                        className="reset-progress-button"
+                        type="button"
+                        disabled={!isAuthenticated || resettingProgress}
+                        onClick={handleResetProgress}
+                    >
+                        {resettingProgress ? "Resetting..." : "Reset all progress"}
+                    </button>
+                    {resetError && <p className="settings-error" role="alert">{resetError}</p>}
+                </section>
+            </section>
+        </main>
+    );
+}

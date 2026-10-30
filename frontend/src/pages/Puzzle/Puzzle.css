@@ -9,10 +9,13 @@
 .puzzle-page {
   height: 100vh;
   width: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overflow-y: auto;
   background-color: #363765;
+  font-family: "Share Tech Mono", "Courier New", monospace;
 }
 
 
@@ -24,7 +27,7 @@
   width: 100%;
   display: flex;
   align-items: center;
-  padding: 10px 14px;
+  padding: 10px 190px 10px 14px;
 }
 
 .puzzle-header__left,
@@ -38,29 +41,32 @@
   min-width: 0;
 
   display: flex;
-  flex: 1;
+  flex: 0 1 280px;
   justify-content: flex-start;
 }
 
 .puzzle-header__center {
   display: flex;
-  flex: 3;
+  flex: 1 1 auto;
+  min-width: 0;
   justify-content: center;
 }
 
 .puzzle-header__right {
-  gap: 10px;
+  display: block;
+}
 
-  display: flex;
-  flex: 1;
-  justify-content: flex-end;
-  align-items: center;
+.puzzle-header__center .trackerSection {
+  min-width: 0;
+}
+
+.puzzle-header__center .trackerSection__frame {
+  overflow: hidden;
 }
 
 .puzzle-title {
   margin: 0;
 
-  font-family: "Orbitron", sans-serif;
   font-size: 22px;
   line-height: 1.1;
 
@@ -148,15 +154,14 @@
 .trackerSection__title {
   margin: 0 0 3px;
 
-  font-family: Arial, sans-serif;
   font-size: 9px;
-  font-weight: 500;
+  font-weight: 700;
 
   letter-spacing: -0.005em;
   text-transform: uppercase;
   text-align: center;
 
-  color: rgb(255 255 255 / 78%);
+  color: #caff75;
 }
 
 .trackerSection__frame--oval {
@@ -290,14 +295,13 @@
 }
 
 .tracker__label {
-  font-family: Arial, sans-serif;
-  font-size: 7px;
-  font-weight: 400;
+  font-size: 8px;
+  font-weight: 700;
 
   letter-spacing: 0.06em;
   text-transform: uppercase;
 
-  color: rgb(255 255 255 / 78%);
+  color: #caff75;
 
   line-height: 1;
 
@@ -315,7 +319,7 @@
 
   width: 100%;
 
-  padding: 12px;
+  padding: 8px 12px;
 }
 
 .task-card {
@@ -330,16 +334,16 @@
 .concept-card {
   background: transparent;
 
-  border: 4px solid white;
+  border: 2px solid white;
 
   color: white;
 
-  padding: 10px 14px;
+  padding: 6px 10px;
 }
 
 .task-card__subtitle,
 .concept-card__subtitle {
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 500;
 
   text-transform: uppercase;
@@ -347,15 +351,16 @@
 
 .task-card__title,
 .concept-card__title {
-  margin: 4px 0;
+  margin: 2px 0;
 
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .task-card__description,
 .concept-card__description {
-  font-size: 16px;
+  font-size: 12px;
+  line-height: 1.35;
 
   color: white;
 }
@@ -370,7 +375,8 @@
 
   gap: 16px;
 
-  height: 100%;
+  flex: 1;
+  min-height: 0;
 
   padding: 20px;
 }
@@ -834,6 +840,10 @@
 
   position: relative;
 
+  display: flex;
+  flex-direction: column;
+
+  min-height: 0;
   min-width: 0;
 
   border: 2px solid #1f2633;
@@ -949,7 +959,8 @@
 
 .scene-content {
   width: 100%;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
 
   display: flex;
 
@@ -971,6 +982,10 @@
 
   /* max-width: 620px; */
   height: 100%;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
 
   padding: 24px;
 
@@ -1062,7 +1077,9 @@
 }
 
 .transmission__body {
-  min-height: 150px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 
   color: rgba(223, 248, 255, 0.92);
 
@@ -1090,6 +1107,11 @@
   }
 }
 
+.puzzle-page,
+.puzzle-page * {
+  font-family: "Share Tech Mono", "Courier New", monospace;
+}
+
 .transmission__status {
   margin-top: 20px;
 
@@ -1110,10 +1132,6 @@
 @media (max-width: 900px) {
   .puzzle-title {
     font-size: 17px;
-  }
-
-  .credits__text {
-    display: none;
   }
 
   .puzzle-body {

@@ -1,12 +1,12 @@
 import "./Puzzle.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
 
 import mascotRobot from "../../assets/mascot_default_animation.gif";
-import pointGem from "../../assets/pointGem.gif";
-import default_profile_icon_darkmode from "../../assets/default_profile_icon_darkmode.png";
-import settings_gear_icon_darkmode from "../../assets/settings_gear_icon_darkmode.png";
 import testVideo from "../../assets/intro_scene_interim.mp4"
+import TopRightControls from "../../components/TopRightControls.jsx";
+import { useProgress } from "../../context/ProgressContext.js";
 
 const TRACKER_LABELS = [
   "HULL",
@@ -20,32 +20,7 @@ const TRACKER_LABELS = [
 ];
 
 const TOTAL_TASKS = TRACKER_LABELS.length;
-
-function DiamondIcon() {
-  return <img src={pointGem} alt="Point Gem" width="50" height="50" />;
-}
-
-function UserIcon() {
-  return (
-      <img
-          src={default_profile_icon_darkmode}
-          alt="Profile Icon"
-          width="50"
-          height="50"
-      />
-  );
-}
-
-function SettingsIcon() {
-  return (
-      <img
-          src={settings_gear_icon_darkmode}
-          alt="Settings Icon"
-          width="50"
-          height="50"
-      />
-  );
-}
+const COURSE_ID = "mars-operations";
 
 function MissionStatusTracker({
                                 currentIndex = 0,
@@ -256,25 +231,93 @@ const tutorialContents = [
     transmissionId: "MC-005",
     sender: "MISSION COMMAND",
     title: "NAVIGATION PROCEDURE",
-    text: "Tutorial content for puzzle 5 goes here.",
+    text: `Object-oriented programming (OOP) organizes code into objects that combine data and behavior. In C++, classes and structs define how objects are created.
+
+    A CLASS groups variables (data) and functions (behaviors) into one blueprint. Class members are private by default.
+
+    ● class Spaceship defines the blueprint.
+
+    ● public allows code outside the class to access its members.
+
+    ● rocket is an object created from the class.
+
+    --------------------------
+    
+    A STRUCT groups related information together, such as a planet's details. Struct members are public by default. 
+
+    ● struct Planet defines a group of related data.
+
+    ● mars is an object containing one planets information.
+        
+    *************************
+
+    POP QUIZ: Which keyword makes members public by default in C++?`,
   },
   {
     transmissionId: "MC-006",
     sender: "MISSION COMMAND",
     title: "FUEL SYSTEM PROCEDURE",
-    text: "Tutorial content for puzzle 6 goes here.",
+    text: `In C++, File I/O lets your program read data from files and write data to them. The std::stringstream tool lets you treat a string like a stream, making it easy to extract or format data.
+
+    --------------------------
+    
+    ● ofstream writes data to a file.
+
+    ● ifstream reads data from a file.
+
+    ● stringstream stores text in a stream.
+
+    ● >> extracts values from the stream.
+    
+    *************************
+
+    POP QUIZ: From the code above, what value is stored in ENERGY?`,
   },
   {
     transmissionId: "MC-007",
     sender: "MISSION COMMAND",
     title: "FUSE REPLACEMENT PROCEDURE",
-    text: "Tutorial content for puzzle 7 goes here.",
+    text: `In C++, arrays and vectors store multiple values under one variable name. They help organize informatiion such as planets, fuel supplies or spaceship crew members.
+    
+    An ARRAY stores a fixed number of elements of elements of the same type.
+
+    ● planets[3] creates an areray with 3 elements
+    
+    ● indexes start at 0, not at 1
+
+    ● The arrays size is fixed
+
+    --------------------------
+
+    A VECTOR stores multiple values but can grow or shrink as needed. Make sure to include <vector>.
+    
+    ● vector<string> creates a vector of strings.
+
+    ● push_back() adds a new element.
+
+    ● size() returns the number of elements.
+    
+    *************************
+
+    POP QUIZ: In the vector section above, how many planets are now stored in the vector?`,
   },
   {
     transmissionId: "MC-008",
     sender: "MISSION COMMAND",
     title: "LIFTOFF PROCEDURE",
-    text: "Tutorial content for puzzle 8 goes here.",
+    text: `In C++, try-catch blocks help your program handle exceptions (errors that occur during execution) instead of letting an unhandled exception terminate the program.
+    
+    --------------------------
+
+    TRY will attempt the mission or code. It runs code that may cause an exception.
+
+    THROW will signal an exception.
+
+    CATCH will handle the emergency, or failure. It handles a matching exception.
+    
+    *************************
+
+    POP QUIZ: Your spaceship throws an exception when oxygen drops below 20. If oxygen is 10, which block handles the exception (TRY, CATCH, NEITHER)?`,
   },
 ];
 
@@ -306,10 +349,70 @@ const exerciseContents = [
   null,
   null,
   null,
-  null,
-  null,
-  null,
-  null,
+  {
+    instructions:
+        "null",
+    codeParts: [
+      {
+        type: "text",
+        value: "//CLASSES\nclass Spaceship {\npublic:\n        int fuel = 100;\n        void launch() {\n             cout << 'Ready for takeoff!';\n        }\n};\nSpaceship rocket;\nrocket.launch();\n\n//STRUCTS\nstruct Planet {\n        string name;\n        int moons;\n};\nPlanet mars;\nmars.name = 'Mars';\nmars.moons = 2;\n\n",
+      },
+      {
+        type: "select",
+        id: "conditionKeyword",
+        options: ["-- select --", "struct", "class", "private"],
+        correct: "struct",
+      },
+    ],
+  },
+{
+    instructions:
+        "null",
+    codeParts: [
+      {
+        type: "text",
+        value: "stringstream signal('10 30');\nint shields, energy;\nsignal >> shields >> energy;\n\n",
+      },
+      {
+        type: "select",
+        id: "tutorial6",
+        options: ["-- select --", "10", "30", "NOTHING"],
+        correct: "30",
+      },
+    ], 
+  },
+  {
+    instructions:
+        "null",
+    codeParts: [
+      {
+        type: "text",
+        value: "//ARRAYS\nstring planets[3] = {'Mars', 'Earth', 'Venus');\ncout << planets[0];\ncout << planets[1];\n\n//VECTORS\n#include <vector>\nusing namespace std;\nvector<string> planets = {'Mars', 'Earth'};\nplanets.push_back('Venus');\n\ncout << planets.size();\n\n",
+      },
+      {
+        type: "select",
+        id: "tutorial7",
+        options: ["-- select --", "3", "1", "2"],
+        correct: "3",
+      },
+    ], 
+  },
+  {
+    instructions:
+        "null",
+    codeParts: [
+      {
+        type: "text",
+        value: "#include <iostream>\n#include <stdexcept>\nusing namespace std;\n\nint fuel = -10;\ntry {\n     if (fuel < 0) {\n\tthrow runtime_error('Invalid fuel level!');\n     }\n     cout << 'Reactor activated!';\n}\ncatch (const exception& e) {\n       cout << e.what();\n}\n\n",
+      },
+      {
+        type: "select",
+        id: "tutorial8",
+        options: ["-- select --", "TRY", "CATCH", "NEITHER"],
+        correct: "CATCH",
+      },
+    ], 
+  },
 ];
 
 const missionContents = [
@@ -322,7 +425,7 @@ const missionContents = [
     codeParts: [
       {
         type: "text",
-        value: "#include <iostream>\nusing namespace std;\n\nint oxygenLevel = 30;\nbool isBreached =true;\n\n\///TODO: COMPLETE THE WELDING FUNCTION\nvoid weldMore() {\n\t//(1) INCREASE oxygenLevel BY 25\n\t",
+        value: "#include <iostream>\nusing namespace std;\n\nint oxygenLevel = 30;\nbool isBreached =true;\n\n//TODO: COMPLETE THE WELDING FUNCTION\nvoid weldMore() {\n\t//(1) INCREASE oxygenLevel BY 25\n\t",
       },
       {
         type: "input",
@@ -334,10 +437,168 @@ const missionContents = [
   null,
   null,
   null,
-  null,
-  null,
-  null,
-  null,
+  {
+    instructions:
+      "Null 5",
+    placeholder: "Type command here...",
+    correctAnswer: "password",
+
+    codeParts: [
+      {
+        type: "text",
+        value: "#include <iostream>\nusing namespace std;\n\nstruct Coordinate {\n        float x;\n        float y;\n        float z;\n};\nint main() {\n    // CORRUPTED TELEMETRY\n    Coordinate currentPosition = {-9999.0f, -9999.0f, -9999.0f};\n    float freshX, freshY, freshZ;\n\n    cout << 'Enter safe X, Y, Z coordinates: ';\n\n    // (1) READ FRESH COORDINATES FROM INPUT\n    ",
+      },
+      {
+        type: "input",
+        id: "task5_line1",
+        correctAnswer: "cin >> freshX >> freshY>> freshZ;",
+      },
+      {
+        type: "text",
+        value: "\n    // (2) CREATE A FRESH COORDINATE OBJECT AND ASSIGN IT TO currentPosition\n    ",
+      },
+      {
+        type: "input",
+        id: "task5_line2",
+        correctAnswer: "currentPosition = Coordinate(freshX, freshY, freshZ);",
+      },     
+      {
+        type: "text",
+        value: "\n    cout << 'Telemetry restored!' << endl;\n    cout << 'X: ' << currentPosition.x << endl;\n    cout << 'Y: ' << currentPosition.y << endl;\n    cout << 'Z: ' << currentPosition.z << endl;\n\n    return 0;\n}",
+      },
+    ],
+  },
+  {
+    instructions:
+      "Null 6",
+    placeholder: "Type command here...",
+    correctAnswer: "password",
+
+    codeParts: [
+      {
+        type: "text",
+        value: "#include <iostream>\n#include <sstream>\n#include <string>\nusing namespace std;\n\nint main() {\n     // CORRUPTED TELEMETRY\n     string rawData = 'fuel dust fuel dust fuel fuel dust';\n\n     stringstream input(rawData);\n     string item;\n     string cleanData = '';\n     // (1) READ EACH ITEM FROM INPUT\n     while (",
+      },
+      {
+        type: "input",
+        id: "task6_line1",
+        correctAnswer: "input >> item",
+      },
+      {
+        type: "text",
+        value: ") {\n           // (2) KEEP ONLY ITEMS EQUAL TO 'fuel'\n           if (",
+      },
+      {
+        type: "input",
+        id: "task6_line2",
+        correctAnswer: "item == 'fuel'",
+      },
+      {
+        type: "text",
+        value: ") {\n              // (3) ADD A SPACE BETWEEN fuel ENTRIES\n              if (!cleanData.empty() ) {\n                 ",
+      },
+      {
+        type: "input",
+        id: "task6_line3",
+        correctAnswer: "cleanData += '';",
+      },
+      {
+        type: "text",
+        value: "\n              }\n              // (4) APPEND fuel TO cleanData\n              ",
+      },
+      {
+        type: "input",
+        id: "task6_line4",
+        correctAnswer: "cleanData += item;",
+      },
+      {
+        type: "text",
+        value: "\n              }\n     }\n     cout << 'Clean fuel stream:' << cleanData << endl;\n     return 0;\n}",
+      },
+    ],
+  },
+  {
+    instructions:
+      "Null 7",
+
+    codeParts: [
+      {
+        type: "text",
+        value: "#include <iostream>\n#include <stdexcept>\nusing namespace std;\n\nstruct Fuse {\n        bool isBlown;\n};\n\nint main(){\n    vector<Fuse>fuses = { {false}, {true}, {true}, {false}, {true} };\n\n    // (1) REPLACE THE BLOWN FUSE AT INDEX 1 WITH A NEW Fuse WHERE isBlown = false\n    ",
+      },
+      {
+        type: "input",
+        id: "task7_line1",
+        placeholder: "input for line 1 here",
+        correctAnswer: "fuses[1] = Fuse{false};",
+      },
+      {
+        type: "text",
+        value: "{\n    // (2) REPLACE THE BLOWN FUSE AT INDEX 2\n    "
+      },
+      {
+        type: "input",
+        id: "task7_line2",
+        placeholder: "input for line 2 here",
+        correctAnswer: "fuses[2] = Fuse{false};",
+      },
+      {
+        type: "text",
+        value: "{\n    // (3) REPLACE THE BLOWN FUSE AT INDEX 4\n    "
+      },
+      {
+        type: "input",
+        id: "task7_line3",
+        placeholder: "input for line 3 here",
+        correctAnswer: "fuses[4] = Fuse{false};",
+      },
+      {
+        type: "text", 
+        value: "\n    // CHECK EVERY FUSE\n    for (int i = 0; i < fuses.size(); i++) {\n        cout << 'Fuse' << i << ':' << (fuses[i].isBlown ? 'BLOWN' : 'OK') << endl;\n    }\n    return 0;\n}"
+      },
+    ],
+  },
+  {
+    instructions:
+      "Finish the try-catch code to establish a fail-safe catch",
+
+    codeParts: [
+      {
+        type: "text",
+        value: "#include <iostream>\n#include <stdexcept>\nusing namespace std;\n\nint main(){\n    bool systemFailure = true;\n    // (1) WRAP THE ENTIRE IGNITION SEQUENCE IN try\n    ",
+      },
+      {
+        type: "input",
+        id: "task8_line1",
+        placeholder: "input for line 1 here",
+        correctAnswer: "try",
+      },
+      {
+        type: "text",
+        value: "{\n        cout << 'Starting engine ignition...' << endl;\n\n        if (systemFailure) {\n           // (2) WRITE A THROW STATEMENT THAT OUTPUTS 'Engine system failure!'\n           "
+      },
+      {
+        type: "input",
+        id: "task8_line2",
+        placeholder: "input for line 2 here",
+        correctAnswer: "throw runtime_error('Engine system failure!');",
+      },
+      {
+        type: "text",
+        value: "}\n           cout << 'Engine started successfully!' << endl;\n    }\n    // (3) WRITE A CATCH STATEMENT FOR THE runtime_error AND ASSIGN IT VARIABLE e\n    "
+      },
+      {
+        type: "input",
+        id: "task8_line3",
+        placeholder: "input for line 3 here",
+        correctAnswer: "catch (const runtime_error& e)",
+      },
+      {
+        type: "text", 
+        value: "\n           cout << 'ERROR: ' << e.what() << endl;\n           cout << 'Engine safely shut down.' << endl;\n    }\n\n    cout << 'Control system remains online.' << endl;\n\n    return 0;\n}"
+      },
+    ],
+  },
 ];
 
 function ExercisePanel({
@@ -423,8 +684,8 @@ function ExercisePanel({
 
 function MissionPanel({
   mission,
-  value,
-  setValue,
+  value: _value,
+  setValue: _setValue,
   answers,
   setAnswers,
   onSubmit,
@@ -544,7 +805,12 @@ function MissionPanel({
 
 export default function Puzzle() {
   const navigate = useNavigate();
-
+  const { isAuthenticated } = useAuth0();
+  const {
+    loadProgress,
+    saveProgress,
+    recordAttempt,
+  } = useProgress();
   const [currentTaskIndex, setCurrentTaskIndex] = useState(0);
   const [completedTaskIndex, setCompletedTaskIndex] = useState(() => {
     const saved = localStorage.getItem("completedTaskIndex");
@@ -568,6 +834,7 @@ export default function Puzzle() {
   const [missionInput, setMissionInput] = useState("");
   const [missionAnswers, setMissionAnswers] = useState({});
   const [missionPassed, setMissionPassed] = useState(false);
+  const [progressLoaded, setProgressLoaded] = useState(false);
 
   const [terminalOutput, setTerminalOutput] = useState([
     "Mission systems online...",
@@ -580,15 +847,69 @@ export default function Puzzle() {
   const tutorialPreviouslyCompleted = completedTutorials.includes(currentTaskIndex);
   const currentExercise = exerciseContents[currentTaskIndex];
   const currentMission = missionContents[currentTaskIndex];
+  const tutorialDisplayText = tutorialPreviouslyCompleted
+    ? currentTutorial.text
+    : displayedTutorialText;
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setProgressLoaded(true);
+      return;
+    }
+
+    let cancelled = false;
+    loadProgress(COURSE_ID).then((serverProgress) => {
+      if (cancelled) {
+        return;
+      }
+
+      if (serverProgress) {
+        setCurrentTaskIndex(serverProgress.currentTaskIndex);
+        setCompletedTaskIndex(serverProgress.completedTaskIndex);
+        setCompletedTutorials(serverProgress.completedTutorials);
+        setShowIntroScene(!serverProgress.introSeen);
+      }
+      // oxlint-disable-next-line react/set-state-in-effect
+      setProgressLoaded(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, loadProgress]);
+
+  async function saveCurrentProgress(updates) {
+    if (!isAuthenticated) {
+      return;
+    }
+
+    try {
+      await saveProgress(COURSE_ID, updates);
+    } catch (error) {
+      console.error("Unable to save puzzle progress:", error);
+    }
+  }
+
+  function recordTaskAttempt(taskIndex, attempt) {
+    if (!isAuthenticated) {
+      return;
+    }
+
+    recordAttempt(COURSE_ID, taskIndex, attempt).catch((error) => {
+      console.error("Unable to record task attempt:", error);
+    });
+  }
 
   useEffect(() => {
     const alreadyCompleted = completedTutorials.includes(currentTaskIndex);
     
-    if(alreadyCompleted) {
-      setDisplayedTutorialText(currentTutorial.text);
+    if (!progressLoaded || alreadyCompleted) {
       return;
     }
 
+    // Reset task-specific state when the selected task changes.
+    // oxlint-disable-next-line react/set-state-in-effect
     setShowMissionScene(false);
     setExercisePassed(false);
     setExerciseAnswers({});
@@ -621,9 +942,12 @@ export default function Puzzle() {
 
     return () => window.clearInterval(interval);
   }, [
+    currentTaskIndex,
+    completedTutorials,
     currentTask.taskNumber,
     currentTask.title,
     currentTutorial.text,
+    progressLoaded,
   ]);
 
   const handleExerciseSubmit = () => {
@@ -668,6 +992,12 @@ export default function Puzzle() {
         "completedTutorials",
         JSON.stringify(updatedTutorials)
       );
+      saveCurrentProgress({ completedTutorials: updatedTutorials });
+      recordTaskAttempt(currentTaskIndex, {
+        status: "completed",
+        score: 1,
+        answers: exerciseAnswers,
+      });
 
       setShowMissionScene(true);
 
@@ -678,6 +1008,11 @@ export default function Puzzle() {
         "[MISSION COMMAND] Proceed to the mission objective.",
       ]);
     } else {
+      recordTaskAttempt(currentTaskIndex, {
+        status: "failed",
+        score: 0,
+        answers: exerciseAnswers,
+      });
       setTerminalOutput((previous) => [
         ...previous,
         "> training module submitted",
@@ -712,6 +1047,14 @@ export default function Puzzle() {
     );
 
     setCurrentTaskIndex(nextTask);
+    saveCurrentProgress({
+      currentTaskIndex: nextTask,
+      completedTaskIndex: newCompletedIndex,
+    });
+    recordTaskAttempt(currentTaskIndex, {
+      status: "completed",
+      score: 1,
+    });
   };
 
   if (showIntroScene) {
@@ -721,10 +1064,11 @@ export default function Puzzle() {
       }`}
       onTransitionEnd={(event) => {
         if (
-          event.target == event.currentTarget &&
+        event.target === event.currentTarget &&
           isIntroFading
         ) {
           localStorage.setItem("introSeen", "true");
+          saveCurrentProgress({ introSeen: true });
           setShowIntroScene(false);
         }
       }}
@@ -739,7 +1083,7 @@ export default function Puzzle() {
         </video>
       </main>
     );
-  };
+  }
 
   const handleMissionSubmit = () => {
     const answerParts = currentMission.codeParts.filter(
@@ -774,6 +1118,12 @@ export default function Puzzle() {
         "completedTutorials",
         JSON.stringify(updatedTutorials)
       );
+      saveCurrentProgress({ completedTutorials: updatedTutorials });
+      recordTaskAttempt(currentTaskIndex, {
+        status: "completed",
+        score: 1,
+        answers: missionAnswers,
+      });
 
       // const newCompletedIndex = Math.max(
       //   completedTaskIndex,
@@ -793,6 +1143,11 @@ export default function Puzzle() {
         "[SUCCESS] Mission objective completed."
       ]);
     } else {
+      recordTaskAttempt(currentTaskIndex, {
+        status: "failed",
+        score: 0,
+        answers: missionAnswers,
+      });
       setTerminalOutput((previous) => [
         ...previous,
         "> mission command executed",
@@ -835,28 +1190,8 @@ export default function Puzzle() {
             />
           </div>
 
-          <div className="puzzle-header__right">
-            <div className="credits" aria-label="points">
-              <DiamondIcon />
-              <span className="credits__text">POINTS HERE</span>
-            </div>
-
-            <button
-                className="icon-btn"
-                aria-label="Open profile"
-                type="button"
-                onClick={() => navigate("/Profile")}
-            >
-              <UserIcon />
-            </button>
-
-            <button
-                className="icon-btn"
-                aria-label="Open settings"
-                type="button"
-            >
-              <SettingsIcon />
-            </button>
+          <div className="puzzle-header__right page-top-controls">
+            <TopRightControls />
           </div>
         </header>
 
@@ -1029,7 +1364,7 @@ export default function Puzzle() {
                 </div>
 
                 <div className="transmission__body">
-                  {displayedTutorialText}
+                  {tutorialDisplayText}
 
                 </div>
               </div>

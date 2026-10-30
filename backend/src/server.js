@@ -2,14 +2,22 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const rateLimit = require('express-rate-limit');
-const pool = require('./db');
+const { createRemoteJWKSet, jwtVerify } = require('jose');
 
 dotenv.config();
+
+const pool = require('./db');
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
 const rateLimitWindowMs = Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000);
 const rateLimitMaxRequests = Number(process.env.RATE_LIMIT_MAX_REQUESTS || 60);
+const auth0Domain = process.env.AUTH0_DOMAIN;
+const auth0Audience = process.env.AUTH0_AUDIENCE;
+const auth0Issuer = auth0Domain ? `https://${auth0Domain}/` : null;
+const auth0Jwks = auth0Domain
+  ? createRemoteJWKSet(new URL(`${auth0Issuer}.well-known/jwks.json`))
+  : null;
 
 app.use(cors());
 app.use(express.json());
@@ -39,6 +47,403 @@ app.get('/api/health', async (req, res) => {
       database: 'disconnected',
       message: error.message,
     });
+  }
+});
+
+async function requireAuth0Token(req, res, next) {
+  if (!auth0Issuer || !auth0Audience || !auth0Jwks) {
+    return res.status(503).json({
+      status: 'error',
+      message: 'Auth0 API validation is not configured',
+    });
+  }
+
+  const authorization = req.get('authorization');
+  const [scheme, token] = authorization?.split(' ') || [];
+
+  if (scheme !== 'Bearer' || !token) {
+    return res.status(401).json({
+      status: 'error',
+      message: 'Bearer token required',
+    });
+  }
+
+  try {
+    const { payload } = await jwtVerify(token, auth0Jwks, {
+      issuer: auth0Issuer,
+      audience: auth0Audience,
+    });
+
+    if (typeof payload.sub !== 'string' || payload.sub.trim() === '') {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Token subject is missing',
+      });
+    }
+
+    req.auth = payload;
+    return next();
+  } catch {
+    return res.status(401).json({
+      status: 'error',
+      message: 'Invalid access token',
+    });
+  }
+}
+
+function validCourseId(courseId) {
+  return typeof courseId === 'string' && /^[a-z0-9-]{1,80}$/.test(courseId);
+}
+
+function requestUsername(req) {
+  const candidate = req.body?.username || req.query?.username;
+  return typeof candidate === 'string' && candidate.trim() !== ''
+    ? candidate.trim().slice(0, 80)
+    : null;
+}
+
+function progressPayload(body = {}) {
+  const payload = {};
+
+  if (Number.isInteger(body.currentTaskIndex) && body.currentTaskIndex >= 0) {
+    payload.currentTaskIndex = body.currentTaskIndex;
+  }
+  if (Number.isInteger(body.completedTaskIndex) && body.completedTaskIndex >= 0) {
+    payload.completedTaskIndex = body.completedTaskIndex;
+  }
+  if (Array.isArray(body.completedTutorials)) {
+    payload.completedTutorials = body.completedTutorials.filter(
+      (value) => Number.isInteger(value) && value >= 0,
+    );
+  }
+  if (typeof body.introSeen === 'boolean') {
+    payload.introSeen = body.introSeen;
+  }
+
+  return payload;
+}
+
+function validateTaskAttempt(body = {}) {
+  const status = body.status;
+  const taskIndex = body.taskIndex;
+
+  if (
+    !Number.isInteger(taskIndex)
+    || taskIndex < 0
+    || !['started', 'completed', 'failed'].includes(status)
+  ) {
+    return 'A valid task index and attempt status are required';
+  }
+
+  if (body.answers !== undefined && (typeof body.answers !== 'object' || body.answers === null)) {
+    return 'Attempt answers must be an object';
+  }
+
+  if (body.score !== undefined && !Number.isInteger(body.score)) {
+    return 'Attempt score must be an integer';
+  }
+
+  return null;
+}
+
+app.post('/api/user-profile/ensure', requireAuth0Token, async (req, res) => {
+  const uid = requestUsername(req);
+
+  if (typeof uid !== 'string' || uid.trim() === '') {
+    return res.status(400).json({
+      status: 'error',
+      message: 'An Auth0 username is required',
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO "USER_PROFILE" ("UID")
+       VALUES ($1)
+       ON CONFLICT ("UID") DO NOTHING
+       RETURNING "UID", points, "avatarID"`,
+      [uid],
+    );
+
+    if (result.rowCount > 0) {
+      return res.status(201).json({
+        status: 'created',
+        profile: result.rows[0],
+      });
+    }
+
+    const existingProfile = await pool.query(
+      `SELECT "UID", points, "avatarID"
+       FROM "USER_PROFILE"
+       WHERE "UID" = $1`,
+      [uid],
+    );
+
+    return res.status(200).json({
+      status: 'exists',
+      profile: existingProfile.rows[0],
+    });
+  } catch (error) {
+    return res.status(500).json({
+      status: 'error',
+      message: 'Unable to ensure user profile',
+    });
+  }
+});
+
+app.patch('/api/user-profile/avatar', requireAuth0Token, async (req, res) => {
+  const uid = requestUsername(req);
+  const avatarID = Number(req.body?.avatarID);
+
+  if (typeof uid !== 'string' || uid.trim() === '') {
+    return res.status(400).json({
+      status: 'error',
+      message: 'An Auth0 username is required',
+    });
+  }
+
+  if (!Number.isInteger(avatarID) || avatarID < 1 || avatarID > 7) {
+    return res.status(400).json({
+      status: 'error',
+      message: 'Avatar must be a number from 1 to 7',
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE "USER_PROFILE"
+       SET "avatarID" = $1
+       WHERE "UID" = $2
+       RETURNING "UID", points, "avatarID"`,
+      [avatarID, uid],
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'User profile was not found',
+      });
+    }
+
+    return res.status(200).json({
+      status: 'updated',
+      profile: result.rows[0],
+    });
+  } catch (error) {
+    return res.status(500).json({
+      status: 'error',
+      message: 'Unable to update avatar',
+    });
+  }
+});
+
+app.get('/api/progress/:courseId', requireAuth0Token, async (req, res) => {
+  const { courseId } = req.params;
+  const uid = requestUsername(req);
+
+  if (!validCourseId(courseId) || !uid) {
+    return res.status(400).json({ status: 'error', message: 'A valid username and course ID are required' });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT
+         "CURRENT_TASK_INDEX" AS "currentTaskIndex",
+         "COMPLETED_TASK_INDEX" AS "completedTaskIndex",
+         "COMPLETED_TUTORIALS" AS "completedTutorials",
+         "INTRO_SEEN" AS "introSeen"
+       FROM "USER_PROGRESS"
+       WHERE "UID" = $1 AND "COURSE_ID" = $2`,
+      [uid, courseId],
+    );
+
+    return res.status(200).json({
+      status: 'ok',
+      progress: result.rows[0] || {
+        currentTaskIndex: 0,
+        completedTaskIndex: 0,
+        completedTutorials: [],
+        introSeen: false,
+      },
+    });
+  } catch {
+    return res.status(500).json({ status: 'error', message: 'Unable to load progress' });
+  }
+});
+
+app.get('/api/leaderboard', requireAuth0Token, async (req, res) => {
+  const requestedLimit = Number(req.query.limit);
+  const limit = Number.isInteger(requestedLimit)
+    ? Math.min(Math.max(requestedLimit, 1), 100)
+    : 50;
+
+  try {
+    const result = await pool.query(
+      `SELECT
+         ROW_NUMBER() OVER (ORDER BY points DESC, "UID") AS rank,
+         "UID" AS "uid",
+         points,
+         "avatarID"
+       FROM "USER_PROFILE"
+       ORDER BY points DESC, "UID"
+       LIMIT $1`,
+      [limit],
+    );
+
+    return res.status(200).json({ status: 'ok', leaderboard: result.rows });
+  } catch {
+    return res.status(500).json({
+      status: 'error',
+      message: 'Unable to load leaderboard',
+    });
+  }
+});
+
+app.delete('/api/progress', requireAuth0Token, async (req, res) => {
+  const uid = requestUsername(req);
+  const client = await pool.connect();
+
+  if (!uid) {
+    client.release();
+    return res.status(400).json({ status: 'error', message: 'A username is required' });
+  }
+
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM "USER_TASK_PROGRESS" WHERE "UID" = $1', [uid]);
+    await client.query('UPDATE "USER_PROFILE" SET points = 0 WHERE "UID" = $1', [uid]);
+    await client.query(
+      `INSERT INTO "USER_PROGRESS"
+         ("UID", "COURSE_ID", "CURRENT_TASK_INDEX", "COMPLETED_TASK_INDEX",
+          "COMPLETED_TUTORIALS", "INTRO_SEEN")
+       VALUES ($1, 'mars-operations', 0, 0, '[]'::jsonb, FALSE)
+       ON CONFLICT ("UID", "COURSE_ID") DO UPDATE SET
+         "CURRENT_TASK_INDEX" = 0,
+         "COMPLETED_TASK_INDEX" = 0,
+         "COMPLETED_TUTORIALS" = '[]'::jsonb,
+         "INTRO_SEEN" = FALSE,
+         "UPDATED_AT" = NOW()`,
+      [uid],
+    );
+    await client.query('COMMIT');
+
+    return res.status(200).json({ status: 'reset' });
+  } catch {
+    await client.query('ROLLBACK');
+    return res.status(500).json({ status: 'error', message: 'Unable to reset progress' });
+  } finally {
+    client.release();
+  }
+});
+
+app.put('/api/progress/:courseId', requireAuth0Token, async (req, res) => {
+  const { courseId } = req.params;
+  const uid = requestUsername(req);
+  const updates = progressPayload(req.body);
+
+  if (!validCourseId(courseId) || !uid || Object.keys(updates).length === 0) {
+    return res.status(400).json({ status: 'error', message: 'A valid username and progress updates are required' });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO "USER_PROGRESS"
+         ("UID", "COURSE_ID", "CURRENT_TASK_INDEX", "COMPLETED_TASK_INDEX",
+          "COMPLETED_TUTORIALS", "INTRO_SEEN")
+       VALUES ($1, $2, COALESCE($3, 0), COALESCE($4, 0), COALESCE($5::jsonb, '[]'::jsonb), COALESCE($6, FALSE))
+       ON CONFLICT ("UID", "COURSE_ID") DO UPDATE SET
+         "CURRENT_TASK_INDEX" = COALESCE($3, "USER_PROGRESS"."CURRENT_TASK_INDEX"),
+         "COMPLETED_TASK_INDEX" = GREATEST(
+           "USER_PROGRESS"."COMPLETED_TASK_INDEX", COALESCE($4, "USER_PROGRESS"."COMPLETED_TASK_INDEX")
+         ),
+         "COMPLETED_TUTORIALS" = COALESCE($5::jsonb, "USER_PROGRESS"."COMPLETED_TUTORIALS"),
+         "INTRO_SEEN" = COALESCE($6, "USER_PROGRESS"."INTRO_SEEN"),
+         "UPDATED_AT" = NOW()
+       RETURNING
+         "CURRENT_TASK_INDEX" AS "currentTaskIndex",
+         "COMPLETED_TASK_INDEX" AS "completedTaskIndex",
+         "COMPLETED_TUTORIALS" AS "completedTutorials",
+         "INTRO_SEEN" AS "introSeen"`,
+      [
+        uid,
+        courseId,
+        updates.currentTaskIndex ?? null,
+        updates.completedTaskIndex ?? null,
+        updates.completedTutorials ? JSON.stringify(updates.completedTutorials) : null,
+        updates.introSeen ?? null,
+      ],
+    );
+
+    return res.status(200).json({ status: 'updated', progress: result.rows[0] });
+  } catch {
+    return res.status(500).json({ status: 'error', message: 'Unable to save progress' });
+  }
+});
+
+app.post('/api/progress/:courseId/tasks/:taskIndex/attempts', requireAuth0Token, async (req, res) => {
+  const { courseId, taskIndex: taskIndexParam } = req.params;
+  const uid = requestUsername(req);
+  const taskIndex = Number(taskIndexParam);
+  const validationError = validateTaskAttempt({ ...req.body, taskIndex });
+
+  if (!validCourseId(courseId) || !uid || validationError) {
+    return res.status(400).json({ status: 'error', message: validationError || 'Invalid course ID' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const attempt = await client.query(
+      `INSERT INTO "USER_TASK_PROGRESS"
+         ("UID", "COURSE_ID", "TASK_INDEX", "STATUS", "SCORE", "ANSWERS")
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb)
+       RETURNING "ID" AS id, "CREATED_AT" AS "createdAt"`,
+      [
+        uid,
+        courseId,
+        taskIndex,
+        req.body.status,
+        req.body.score ?? null,
+        req.body.answers === undefined ? null : JSON.stringify(req.body.answers),
+      ],
+    );
+    await client.query('COMMIT');
+
+    return res.status(201).json({ status: 'recorded', attempt: attempt.rows[0] });
+  } catch {
+    await client.query('ROLLBACK');
+    return res.status(500).json({ status: 'error', message: 'Unable to record task attempt' });
+  } finally {
+    client.release();
+  }
+});
+
+app.get('/api/progress/:courseId/history', requireAuth0Token, async (req, res) => {
+  const { courseId } = req.params;
+  const uid = requestUsername(req);
+
+  if (!validCourseId(courseId) || !uid) {
+    return res.status(400).json({ status: 'error', message: 'A valid username and course ID are required' });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT
+         "ID" AS id,
+         "TASK_INDEX" AS "taskIndex",
+         "STATUS" AS status,
+         "SCORE" AS score,
+         "ANSWERS" AS answers,
+         "CREATED_AT" AS "createdAt"
+       FROM "USER_TASK_PROGRESS"
+       WHERE "UID" = $1 AND "COURSE_ID" = $2
+       ORDER BY "CREATED_AT" DESC`,
+      [uid, courseId],
+    );
+
+    return res.status(200).json({ status: 'ok', attempts: result.rows });
+  } catch {
+    return res.status(500).json({ status: 'error', message: 'Unable to load progress history' });
   }
 });
 

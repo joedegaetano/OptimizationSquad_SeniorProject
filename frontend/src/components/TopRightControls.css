@@ -1,0 +1,56 @@
+.top-right-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-height: 40px;
+}
+
+.top-right-controls__credits {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-family: "Share Tech Mono", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: #caff75;
+    white-space: nowrap;
+}
+
+.top-right-controls__credits img {
+    width: 33px;
+    height: 33px;
+}
+
+.top-right-controls__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.top-right-controls__button:hover {
+    filter: drop-shadow(0 0 8px #fff8);
+}
+
+.top-right-controls__button img {
+    display: block;
+    width: 33px;
+    height: 33px;
+    object-fit: contain;
+}
+
+@media (max-width: 700px) {
+    .top-right-controls {
+        gap: 3px;
+    }
+
+    .top-right-controls__credits span {
+        display: none;
+    }
+}
