@@ -1,0 +1,131 @@
+const Docker = require('dockerode');
+
+const docker = new Docker();
+
+const COMPILE_TIMEOUT = 10;
+const RUN_TIMEOUT = 3;
+const TOTAL_TIMEOUT = 20;
+const MAX_SOURCE_LENGTH = 8192;
+const MAX_OUTPUT_LENGTH = 8192;
+
+async function runCpp(source){
+    if(typeof source !== 'string'){
+        throw new TypeError(`Source must be a string`);
+    }
+
+    if(source.length >= MAX_SOURCE_LENGTH){
+        throw new Error(`Source code too long, maximum ${MAX_SOURCE_LENGTH} characters`);
+    }
+
+    let container = null;
+    let timer;
+
+    try{
+        container = await docker.createContainer({
+            Image: "gcc:14",
+            User: "65534:65534",
+            Tty: true,
+            AttachStdout: true,
+            AttachStderr: true,
+            OpenStdin: false,
+
+            Cmd: [
+                "sh", "-c", `
+                    printf '%s' '${Buffer.from(source, 'utf8').toString('base64')}' \
+                        | base64 -d > /tmp/main.cpp || exit 125
+
+                    timeout -k 1s ${COMPILE_TIMEOUT}s \
+                        g++ -std=c++20 -O0 /tmp/main.cpp -o /tmp/program
+
+                    status=$?
+                    if [ "$status" -ne 0 ]; then
+                        exit "$status"
+                    fi
+
+                    timeout -k 1s ${RUN_TIMEOUT}s sh -c '
+                        /tmp/program
+                        status=$?
+                        if [ "$status" -eq 0 ]; then
+                            exit 0
+                        fi
+                        exit 1
+                    '
+                `
+            ],
+
+            HostConfig: {
+                Runtime: "runc",
+                NetworkMode: "none",
+                Memory: 2 * 1024 ** 3,
+                MemorySwap: 2 * 1024 ** 3,
+                NanoCpus: 1e8,
+                PidsLimit: 64,
+                ReadonlyRootfs: true,
+                capDrop: ["ALL"],
+                SecurityOpt: ["no-new-privileges"],
+                Tmpfs: {
+                    "/tmp": "rw,exec,nosuid,nodev,size=256m,mode=1777"
+                },
+                LogConfig: {
+                    Type: "local",
+                    Config: {
+                        "max-size": "64k",
+                        "max-file": "1",
+                        "compress": "false"
+                    }
+                }
+            }
+        })
+
+        await container.start();
+
+        const result = await Promise.race([
+            container.wait().then(data => ({
+                exitCode: data.StatusCode,
+                timedOut: data.StatusCode === 124
+            })),
+
+            new Promise(resolve => {
+                timer = setTimeout(() => {
+                    resolve({
+                        exitCode: null,
+                        timedOut: true
+                    })
+                }, TOTAL_TIMEOUT * 1000);
+            })
+        ])
+
+        clearTimeout(timer);
+
+        if (result.timedOut){
+            await container.kill().catch(()=>{});
+        }
+
+        const logs = await container.logs({
+            stdout: true,
+            stderr: true,
+            follow: false
+        });
+
+        return {
+            ...result,
+            success: !result.timedOut && result.exitCode === 0,
+            errorCode: result.timedOut
+                ? 'TIME_LIMIT_EXCEEDED'
+                : result.exitCode === 0
+                    ? null
+                    : result.exitCode === 137
+                        ? 'PROCESS_KILLED'
+                        : 'EXECUTION_FAILED',
+            output: logs.toString().slice(0, MAX_OUTPUT_LENGTH)
+        };
+    } finally {
+        clearTimeout(timer);
+
+        if(container){
+            await container.remove({ force:true }).catch(()=>{});
+        }
+    }
+}
+
+module.exports = { runCpp }

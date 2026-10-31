@@ -3,6 +3,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const rateLimit = require('express-rate-limit');
 const { createRemoteJWKSet, jwtVerify } = require('jose');
+const {runCpp} = require('./codeRunner');
 
 dotenv.config();
 
@@ -444,6 +445,25 @@ app.get('/api/progress/:courseId/history', requireAuth0Token, async (req, res) =
     return res.status(200).json({ status: 'ok', attempts: result.rows });
   } catch {
     return res.status(500).json({ status: 'error', message: 'Unable to load progress history' });
+  }
+});
+
+app.post('/api/run', async (req, res) => {
+  const source = req.body?.source;
+
+  if (typeof source !== 'string') {
+    return res.status(400).json({ status: 'error', message: 'Source must be a string' });
+  }
+
+  if (source.length >= 8192) {
+    return res.status(400).json({ status: 'error', message: 'Source must be shorter than 8192 characters' });
+  }
+
+  try {
+    const result = await runCpp(source);
+    return res.json(result);
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: error.message });
   }
 });
 
