@@ -486,7 +486,7 @@ const missionContents = [
     codeParts: [
       {
         type: "text",
-        value: "#include <iostream>\nusing namespace std;\n\nstruct Coordinate {\n        float x;\n        float y;\n        float z;\n};\nint main() {\n    // CORRUPTED TELEMETRY\n    Coordinate currentPosition = {-9999.0f, -9999.0f, -9999.0f};\n    float freshX, freshY, freshZ;\n\n    cout << 'Enter safe X, Y, Z coordinates: ';\n\n    // (1) READ FRESH COORDINATES FROM INPUT\n    ",
+        value: "#include <iostream>\nusing namespace std;\n\nstruct Coordinate {\n        float x;\n        float y;\n        float z;\n};\nint main() {\n    // CORRUPTED TELEMETRY\n    Coordinate currentPosition = {-9999.0f, -9999.0f, -9999.0f};\n    float freshX, freshY, freshZ;\n\n    cout << \"Enter safe X, Y, Z coordinates: \";\n\n    // (1) READ FRESH COORDINATES FROM INPUT\n    ",
       },
       {
         type: "input",
@@ -504,7 +504,7 @@ const missionContents = [
       },     
       {
         type: "text",
-        value: "\n    cout << 'Telemetry restored!' << endl;\n    cout << 'X: ' << currentPosition.x << endl;\n    cout << 'Y: ' << currentPosition.y << endl;\n    cout << 'Z: ' << currentPosition.z << endl;\n\n    return 0;\n}",
+        value: "\n    cout << \"Telemetry restored!\" << endl;\n    cout << \"X: \" << currentPosition.x << endl;\n    cout << \"Y: \" << currentPosition.y << endl;\n    cout << \"Z: \" << currentPosition.z << endl;\n\n    return 0;\n}",
       },
     ],
   },
@@ -517,7 +517,7 @@ const missionContents = [
     codeParts: [
       {
         type: "text",
-        value: "#include <iostream>\n#include <sstream>\n#include <string>\nusing namespace std;\n\nint main() {\n     // CORRUPTED TELEMETRY\n     string rawData = 'fuel dust fuel dust fuel fuel dust';\n\n     stringstream input(rawData);\n     string item;\n     string cleanData = '';\n     // (1) READ EACH ITEM FROM INPUT\n     while (",
+        value: "#include <iostream>\n#include <sstream>\n#include <string>\nusing namespace std;\n\nint main() {\n     // CORRUPTED TELEMETRY\n     string rawData = \"fuel dust fuel dust fuel fuel dust\";\n\n     stringstream input(rawData);\n     string item;\n     string cleanData = \"\";\n     // (1) READ EACH ITEM FROM INPUT\n     while (",
       },
       {
         type: "input",
@@ -531,7 +531,7 @@ const missionContents = [
       {
         type: "input",
         id: "task6_line2",
-        correctAnswer: "item == 'fuel'",
+        correctAnswer: "item == \"fuel\"",
       },
       {
         type: "text",
@@ -540,7 +540,7 @@ const missionContents = [
       {
         type: "input",
         id: "task6_line3",
-        correctAnswer: "cleanData += '';",
+        correctAnswer: "cleanData += \" \";",
       },
       {
         type: "text",
@@ -553,7 +553,7 @@ const missionContents = [
       },
       {
         type: "text",
-        value: "\n              }\n     }\n     cout << 'Clean fuel stream:' << cleanData << endl;\n     return 0;\n}",
+        value: "\n              }\n     }\n     cout << \"Clean fuel stream: \" << cleanData << endl;\n     return 0;\n}",
       },
     ],
   },
@@ -564,7 +564,7 @@ const missionContents = [
     codeParts: [
       {
         type: "text",
-        value: "#include <iostream>\n#include <stdexcept>\nusing namespace std;\n\nstruct Fuse {\n        bool isBlown;\n};\n\nint main(){\n    vector<Fuse>fuses = { {false}, {true}, {true}, {false}, {true} };\n\n    // (1) REPLACE THE BLOWN FUSE AT INDEX 1 WITH A NEW Fuse WHERE isBlown = false\n    ",
+        value: "#include <iostream>\n#include <vector>\nusing namespace std;\n\nstruct Fuse {\n        bool isBlown;\n};\n\nint main(){\n    vector<Fuse> fuses = { {false}, {true}, {true}, {false}, {true} };\n\n    // (1) REPLACE THE BLOWN FUSE AT INDEX 1 WITH A NEW Fuse WHERE isBlown = false\n    ",
       },
       {
         type: "input",
@@ -594,7 +594,7 @@ const missionContents = [
       },
       {
         type: "text", 
-        value: "\n    // CHECK EVERY FUSE\n    for (int i = 0; i < fuses.size(); i++) {\n        cout << 'Fuse' << i << ':' << (fuses[i].isBlown ? 'BLOWN' : 'OK') << endl;\n    }\n    return 0;\n}"
+        value: "\n    // CHECK EVERY FUSE\n    for (int i = 0; i < static_cast<int>(fuses.size()); i++) {\n        cout << \"Fuse\" << i << \":\" << (fuses[i].isBlown ? \"BLOWN\" : \"OK\") << endl;\n    }\n    return 0;\n}"
       },
     ],
   },
@@ -615,17 +615,17 @@ const missionContents = [
       },
       {
         type: "text",
-        value: "{\n        cout << 'Starting engine ignition...' << endl;\n\n        if (systemFailure) {\n           // (2) WRITE A THROW STATEMENT THAT OUTPUTS 'Engine system failure!'\n           "
+        value: "{\n        cout << \"Starting engine ignition...\" << endl;\n\n        if (systemFailure) {\n           // (2) WRITE A THROW STATEMENT THAT OUTPUTS \"Engine system failure!\"\n           "
       },
       {
         type: "input",
         id: "task8_line2",
         placeholder: "input for line 2 here",
-        correctAnswer: "throw runtime_error('Engine system failure!');",
+        correctAnswer: "throw runtime_error(\"Engine system failure!\");",
       },
       {
         type: "text",
-        value: "}\n           cout << 'Engine started successfully!' << endl;\n    }\n    // (3) WRITE A CATCH STATEMENT FOR THE runtime_error AND ASSIGN IT VARIABLE e\n    "
+        value: "}\n           cout << \"Engine started successfully!\" << endl;\n    }\n    // (3) WRITE A CATCH STATEMENT FOR THE runtime_error AND ASSIGN IT VARIABLE e\n    "
       },
       {
         type: "input",
@@ -635,7 +635,7 @@ const missionContents = [
       },
       {
         type: "text", 
-        value: "\n           cout << 'ERROR: ' << e.what() << endl;\n           cout << 'Engine safely shut down.' << endl;\n    }\n\n    cout << 'Control system remains online.' << endl;\n\n    return 0;\n}"
+        value: "\n           cout << \"ERROR: \" << e.what() << endl;\n           cout << \"Engine safely shut down.\" << endl;\n    }\n\n    cout << \"Control system remains online.\" << endl;\n\n    return 0;\n}"
       },
     ],
   },
@@ -1147,7 +1147,11 @@ export default function Puzzle() {
       });
       result = await response.json();
       if (!response.ok) {
-        throw new Error(result.message || "Code execution failed");
+        setTerminalOutput((previous) => [
+          ...previous,
+          `[ERROR] Could not run code: ${result.message || "Code execution failed"}`,
+        ]);
+        return;
       }
     } catch (error) {
       setTerminalOutput((previous) => [
