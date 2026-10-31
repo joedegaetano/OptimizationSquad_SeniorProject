@@ -1,5 +1,5 @@
 import "./Puzzle.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import Editor, { loader } from "@monaco-editor/react";
@@ -850,6 +850,7 @@ export default function Puzzle() {
   const [isIntroFading, setIsIntroFading] = useState(false);
 
   const [displayedTutorialText, setDisplayedTutorialText] = useState("");
+  const transmissionBodyRef = useRef(null);
 
   const [completedTutorials, setCompletedTutorials] = useState(() => {
           const saved = localStorage.getItem("completedTutorials");
@@ -880,6 +881,14 @@ export default function Puzzle() {
     : displayedTutorialText;
 
   useEffect(() => {
+    const transmissionBody = transmissionBodyRef.current;
+
+    if (transmissionBody) {
+      transmissionBody.scrollTop = transmissionBody.scrollHeight;
+    }
+  }, [tutorialDisplayText]);
+
+  useEffect(() => {
     if (!isAuthenticated) {
       // oxlint-disable-next-line react/set-state-in-effect
       setProgressLoaded(true);
@@ -896,6 +905,9 @@ export default function Puzzle() {
         setCurrentTaskIndex(serverProgress.currentTaskIndex);
         setCompletedTaskIndex(serverProgress.completedTaskIndex);
         setCompletedTutorials(serverProgress.completedTutorials);
+        setExercisePassed(
+          serverProgress.completedTutorials.includes(serverProgress.currentTaskIndex),
+        );
         setShowIntroScene(!serverProgress.introSeen);
       }
       // oxlint-disable-next-line react/set-state-in-effect
@@ -972,7 +984,7 @@ export default function Puzzle() {
           "Mission Command transmission complete.",
         ]);
       }
-    }, 25);
+    }, 40);
 
     return () => window.clearInterval(interval);
   }, [
@@ -984,7 +996,7 @@ export default function Puzzle() {
     progressLoaded,
   ]);
 
-  const handleExerciseSubmit = () => {
+  const handleExerciseSubmit = async () => {
     if (!currentExercise) {
       return;
     }
@@ -1026,7 +1038,7 @@ export default function Puzzle() {
         "completedTutorials",
         JSON.stringify(updatedTutorials)
       );
-      saveCurrentProgress({ completedTutorials: updatedTutorials });
+      await saveCurrentProgress({ completedTutorials: updatedTutorials });
       recordTaskAttempt(currentTaskIndex, {
         status: "completed",
         score: 1,
@@ -1056,7 +1068,7 @@ export default function Puzzle() {
     }
   };
 
-  const handleCompleteTask = () => {
+  const handleCompleteTask = async () => {
     const nextTask = currentTaskIndex + 1;
 
     if (nextTask >= TOTAL_TASKS) {
@@ -1081,7 +1093,7 @@ export default function Puzzle() {
     );
 
     setCurrentTaskIndex(nextTask);
-    saveCurrentProgress({
+    await saveCurrentProgress({
       currentTaskIndex: nextTask,
       completedTaskIndex: newCompletedIndex,
     });
@@ -1171,7 +1183,7 @@ export default function Puzzle() {
         "completedTutorials",
         JSON.stringify(updatedTutorials)
       );
-      saveCurrentProgress({ completedTutorials: updatedTutorials });
+      await saveCurrentProgress({ completedTutorials: updatedTutorials });
       recordTaskAttempt(currentTaskIndex, {
         status: "completed",
         score: 1,
@@ -1414,7 +1426,7 @@ export default function Puzzle() {
                   {currentTutorial.title}
                 </div>
 
-                <div className="transmission__body">
+                <div className="transmission__body" ref={transmissionBodyRef}>
                   <TutorialBody text={tutorialDisplayText} />
 
                 </div>
