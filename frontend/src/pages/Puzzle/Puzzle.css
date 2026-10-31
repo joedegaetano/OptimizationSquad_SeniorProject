@@ -378,6 +378,8 @@
   flex: 1;
   min-height: 0;
 
+  min-height: 0;
+
   padding: 20px;
 }
 
@@ -390,6 +392,7 @@
   gap: 12px;
 
   min-width: 0;
+  min-height: 0;
 }
 
 
@@ -1089,6 +1092,24 @@
   white-space: pre-line;
 }
 
+.transmission__code-line {
+  display: block;
+
+  width: fit-content;
+  margin: 8px 0;
+  padding: 6px 10px;
+
+  background: rgba(11, 15, 20, 0.9);
+  border-left: 2px solid #caff75;
+  border-radius: 3px;
+
+  color: #caff75;
+  font-family: Consolas, Monaco, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre;
+}
+
 .transmission__cursor {
   margin-left: 2px;
 
@@ -1167,4 +1188,9 @@
 
     padding-bottom: 10px;
   }
+}
+
+.mission-input {
+  flex: 1;
+  min-height: 0;
 }
