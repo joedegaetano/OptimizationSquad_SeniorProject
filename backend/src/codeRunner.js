@@ -4,9 +4,28 @@ const docker = new Docker();
 
 const COMPILE_TIMEOUT = 10;
 const RUN_TIMEOUT = 3;
-const TOTAL_TIMEOUT = 20;
+const TOTAL_TIMEOUT = 60;
 const MAX_SOURCE_LENGTH = 8192;
 const MAX_OUTPUT_LENGTH = 8192;
+
+function decodeDockerLogs(logs) {
+    const output = [];
+    let offset = 0;
+
+    while (offset + 8 <= logs.length) {
+        const frameLength = logs.readUInt32BE(offset + 4);
+        const frameEnd = offset + 8 + frameLength;
+
+        if (frameEnd > logs.length) {
+            break;
+        }
+
+        output.push(logs.subarray(offset + 8, frameEnd));
+        offset = frameEnd;
+    }
+
+    return Buffer.concat(output).toString('utf8');
+}
 
 async function runCpp(source){
     if(typeof source !== 'string'){
@@ -24,7 +43,7 @@ async function runCpp(source){
         container = await docker.createContainer({
             Image: "gcc:14",
             User: "65534:65534",
-            Tty: true,
+            Tty: false,
             AttachStdout: true,
             AttachStderr: true,
             OpenStdin: false,
@@ -117,7 +136,7 @@ async function runCpp(source){
                     : result.exitCode === 137
                         ? 'PROCESS_KILLED'
                         : 'EXECUTION_FAILED',
-            output: logs.toString().slice(0, MAX_OUTPUT_LENGTH)
+            output: decodeDockerLogs(logs).slice(0, MAX_OUTPUT_LENGTH)
         };
     } finally {
         clearTimeout(timer);
