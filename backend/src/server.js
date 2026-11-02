@@ -96,11 +96,41 @@ function validCourseId(courseId) {
   return typeof courseId === 'string' && /^[a-z0-9-]{1,80}$/.test(courseId);
 }
 
-function requestUsername(req) {
-  const candidate = req.body?.username || req.query?.username;
-  return typeof candidate === 'string' && candidate.trim() !== ''
-    ? candidate.trim().slice(0, 80)
+function auth0Subject(req) {
+  return typeof req.auth?.sub === 'string' && req.auth.sub.trim() !== ''
+    ? req.auth.sub
     : null;
+}
+
+function requestedUsername(body = {}) {
+  return typeof body.username === 'string' && body.username.trim() !== ''
+    ? body.username.trim().slice(0, 80)
+    : null;
+}
+
+async function ensureProfileSchema() {
+  await pool.query(`
+    ALTER TABLE "USER_PROFILE"
+    ADD COLUMN IF NOT EXISTS "USERNAME" TEXT
+  `);
+  await pool.query(`
+    ALTER TABLE "USER_PROFILE"
+    ALTER COLUMN "avatarID" SET DEFAULT 1
+  `);
+  await pool.query(`
+    UPDATE "USER_PROFILE"
+    SET "avatarID" = 1
+    WHERE "avatarID" IS NULL
+  `);
+  await pool.query(`
+    UPDATE "USER_PROFILE"
+    SET "USERNAME" = "UID"
+    WHERE "USERNAME" IS NULL OR "USERNAME" = ''
+  `);
+  await pool.query(`
+    ALTER TABLE "USER_PROFILE"
+    ALTER COLUMN "USERNAME" SET NOT NULL
+  `);
 }
 
 function progressPayload(body = {}) {
@@ -148,43 +178,101 @@ function validateTaskAttempt(body = {}) {
 }
 
 app.post('/api/user-profile/ensure', requireAuth0Token, async (req, res) => {
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
+  const username = requestedUsername(req.body);
 
   if (typeof uid !== 'string' || uid.trim() === '') {
     return res.status(400).json({
       status: 'error',
-      message: 'An Auth0 username is required',
+      message: 'An Auth0 subject is required',
     });
   }
 
   try {
-    const result = await pool.query(
-      `INSERT INTO "USER_PROFILE" ("UID")
-       VALUES ($1)
-       ON CONFLICT ("UID") DO NOTHING
-       RETURNING "UID", points, "avatarID"`,
-      [uid],
-    );
+    await ensureProfileSchema();
+    const client = await pool.connect();
 
-    if (result.rowCount > 0) {
-      return res.status(201).json({
-        status: 'created',
-        profile: result.rows[0],
-      });
+    try {
+      await client.query('BEGIN');
+
+      const insertResult = await client.query(
+        `INSERT INTO "USER_PROFILE" ("UID", "USERNAME")
+         VALUES ($1, $2)
+         ON CONFLICT ("UID") DO NOTHING
+         RETURNING "UID", "USERNAME", points, "avatarID"`,
+        [uid, username || uid],
+      );
+      let migratedLegacyProfile = false;
+
+      if (insertResult.rowCount === 0 && username) {
+        const legacyProfile = await client.query(
+          `SELECT "UID"
+           FROM "USER_PROFILE"
+           WHERE "USERNAME" = $1 AND "UID" <> $2
+           FOR UPDATE`,
+          [username, uid],
+        );
+
+        if (legacyProfile.rowCount > 0) {
+          const legacyUid = legacyProfile.rows[0].UID;
+          const existingSubject = await client.query(
+            `SELECT 1 FROM "USER_PROFILE" WHERE "UID" = $1`,
+            [uid],
+          );
+
+          if (existingSubject.rowCount === 0) {
+            await client.query(
+              `INSERT INTO "USER_PROFILE" ("UID", "USERNAME", points, "avatarID")
+               SELECT $1, "USERNAME", points, "avatarID"
+               FROM "USER_PROFILE"
+               WHERE "UID" = $2`,
+              [uid, legacyUid],
+            );
+            await client.query(
+              `UPDATE "USER_PROGRESS"
+               SET "UID" = $1
+               WHERE "UID" = $2`,
+              [uid, legacyUid],
+            );
+            await client.query(
+              `UPDATE "USER_TASK_PROGRESS"
+               SET "UID" = $1
+               WHERE "UID" = $2`,
+              [uid, legacyUid],
+            );
+            await client.query(
+              `DELETE FROM "USER_PROFILE" WHERE "UID" = $1`,
+              [legacyUid],
+            );
+            migratedLegacyProfile = true;
+          }
+        }
+      }
+
+      const result = await client.query(
+        `SELECT "UID", "USERNAME", points, "avatarID"
+         FROM "USER_PROFILE"
+         WHERE "UID" = $1`,
+        [uid],
+      );
+      await client.query('COMMIT');
+
+      if (result.rowCount > 0) {
+        return res.status(200).json({
+          status: insertResult.rowCount > 0 && !migratedLegacyProfile ? 'created' : 'exists',
+          profile: result.rows[0],
+        });
+      }
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
     }
 
-    const existingProfile = await pool.query(
-      `SELECT "UID", points, "avatarID"
-       FROM "USER_PROFILE"
-       WHERE "UID" = $1`,
-      [uid],
-    );
-
-    return res.status(200).json({
-      status: 'exists',
-      profile: existingProfile.rows[0],
-    });
+    return res.status(500).json({ status: 'error', message: 'Unable to initialize user profile' });
   } catch (error) {
+    console.error('Unable to ensure user profile:', error);
     return res.status(500).json({
       status: 'error',
       message: 'Unable to ensure user profile',
@@ -193,13 +281,13 @@ app.post('/api/user-profile/ensure', requireAuth0Token, async (req, res) => {
 });
 
 app.patch('/api/user-profile/avatar', requireAuth0Token, async (req, res) => {
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
   const avatarID = Number(req.body?.avatarID);
 
   if (typeof uid !== 'string' || uid.trim() === '') {
     return res.status(400).json({
       status: 'error',
-      message: 'An Auth0 username is required',
+      message: 'An Auth0 subject is required',
     });
   }
 
@@ -211,11 +299,12 @@ app.patch('/api/user-profile/avatar', requireAuth0Token, async (req, res) => {
   }
 
   try {
+    await ensureProfileSchema();
     const result = await pool.query(
       `UPDATE "USER_PROFILE"
        SET "avatarID" = $1
        WHERE "UID" = $2
-       RETURNING "UID", points, "avatarID"`,
+       RETURNING "UID", "USERNAME", points, "avatarID"`,
       [avatarID, uid],
     );
 
@@ -240,13 +329,14 @@ app.patch('/api/user-profile/avatar', requireAuth0Token, async (req, res) => {
 
 app.get('/api/progress/:courseId', requireAuth0Token, async (req, res) => {
   const { courseId } = req.params;
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
 
   if (!validCourseId(courseId) || !uid) {
-    return res.status(400).json({ status: 'error', message: 'A valid username and course ID are required' });
+    return res.status(400).json({ status: 'error', message: 'A valid Auth0 subject and course ID are required' });
   }
 
   try {
+    await ensureProfileSchema();
     const result = await pool.query(
       `SELECT
          "CURRENT_TASK_INDEX" AS "currentTaskIndex",
@@ -279,10 +369,11 @@ app.get('/api/leaderboard', requireAuth0Token, async (req, res) => {
     : 50;
 
   try {
+    await ensureProfileSchema();
     const result = await pool.query(
       `SELECT
          ROW_NUMBER() OVER (ORDER BY points DESC, "UID") AS rank,
-         "UID" AS "uid",
+         "USERNAME" AS "uid",
          points,
          "avatarID"
        FROM "USER_PROFILE"
@@ -301,12 +392,12 @@ app.get('/api/leaderboard', requireAuth0Token, async (req, res) => {
 });
 
 app.delete('/api/progress', requireAuth0Token, async (req, res) => {
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
   const client = await pool.connect();
 
   if (!uid) {
     client.release();
-    return res.status(400).json({ status: 'error', message: 'A username is required' });
+    return res.status(400).json({ status: 'error', message: 'An Auth0 subject is required' });
   }
 
   try {
@@ -339,14 +430,15 @@ app.delete('/api/progress', requireAuth0Token, async (req, res) => {
 
 app.put('/api/progress/:courseId', requireAuth0Token, async (req, res) => {
   const { courseId } = req.params;
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
   const updates = progressPayload(req.body);
 
   if (!validCourseId(courseId) || !uid || Object.keys(updates).length === 0) {
-    return res.status(400).json({ status: 'error', message: 'A valid username and progress updates are required' });
+    return res.status(400).json({ status: 'error', message: 'A valid Auth0 subject and progress updates are required' });
   }
 
   try {
+    await ensureProfileSchema();
     const result = await pool.query(
       `INSERT INTO "USER_PROGRESS"
          ("UID", "COURSE_ID", "CURRENT_TASK_INDEX", "COMPLETED_TASK_INDEX",
@@ -376,14 +468,15 @@ app.put('/api/progress/:courseId', requireAuth0Token, async (req, res) => {
     );
 
     return res.status(200).json({ status: 'updated', progress: result.rows[0] });
-  } catch {
+  } catch (error) {
+    console.error('Unable to save progress:', error);
     return res.status(500).json({ status: 'error', message: 'Unable to save progress' });
   }
 });
 
 app.post('/api/progress/:courseId/tasks/:taskIndex/attempts', requireAuth0Token, async (req, res) => {
   const { courseId, taskIndex: taskIndexParam } = req.params;
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
   const taskIndex = Number(taskIndexParam);
   const validationError = validateTaskAttempt({ ...req.body, taskIndex });
 
@@ -421,10 +514,10 @@ app.post('/api/progress/:courseId/tasks/:taskIndex/attempts', requireAuth0Token,
 
 app.get('/api/progress/:courseId/history', requireAuth0Token, async (req, res) => {
   const { courseId } = req.params;
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
 
   if (!validCourseId(courseId) || !uid) {
-    return res.status(400).json({ status: 'error', message: 'A valid username and course ID are required' });
+    return res.status(400).json({ status: 'error', message: 'A valid Auth0 subject and course ID are required' });
   }
 
   try {

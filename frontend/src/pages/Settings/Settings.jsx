@@ -19,7 +19,7 @@ function getInitialTheme() {
 
 export default function Settings() {
     const navigate = useNavigate();
-    const { user, isAuthenticated } = useAuth0();
+    const { user, isAuthenticated, logout } = useAuth0();
     const { profile, profileError, updateAvatar } = useUserProfile();
     const { resetProgress } = useProgress();
     const [theme, setTheme] = useState(getInitialTheme);
@@ -39,7 +39,7 @@ export default function Settings() {
         setSelectedAvatarID(avatarID);
     }
 
-    const currentAvatarID = selectedAvatarID ?? profile?.avatarID ?? null;
+    const currentAvatarID = selectedAvatarID ?? profile?.avatarID ?? 1;
 
     async function handleSaveAvatar() {
         if (currentAvatarID === null || currentAvatarID === profile?.avatarID) {
@@ -84,6 +84,14 @@ export default function Settings() {
         } finally {
             setResettingProgress(false);
         }
+    }
+
+    function handleLogout() {
+        logout({
+            logoutParams: {
+                returnTo: window.location.origin,
+            },
+        });
     }
 
     const displayName = user?.name || user?.nickname || "Guest";
@@ -147,7 +155,7 @@ export default function Settings() {
                                 {profile ? (
                                     <img
                                         className="current-avatar"
-                                        src={avatars[profile.avatarID - 1]?.src}
+                                        src={avatars[(profile?.avatarID ?? 1) - 1]?.src}
                                         alt="Your avatar"
                                     />
                                 ) : (
@@ -188,6 +196,19 @@ export default function Settings() {
                         {resettingProgress ? "Resetting..." : "Reset all progress"}
                     </button>
                     {resetError && <p className="settings-error" role="alert">{resetError}</p>}
+                </section>
+
+                <section className="settings-section settings-logout-section">
+                    <h2>Sign out</h2>
+                    <p>End your session and return to the main menu.</p>
+                    <button
+                        className="logout-button"
+                        type="button"
+                        disabled={!isAuthenticated}
+                        onClick={handleLogout}
+                    >
+                        Log out
+                    </button>
                 </section>
             </section>
         </main>

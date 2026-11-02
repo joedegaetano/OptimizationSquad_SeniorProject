@@ -5,8 +5,7 @@ import { ProgressContext } from "./ProgressContext.js";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
 export function ProgressProvider({ children }) {
-    const { getAccessTokenSilently, isAuthenticated, user } = useAuth0();
-    const username = user?.nickname || user?.preferred_username || user?.name || user?.email;
+    const { getAccessTokenSilently, isAuthenticated } = useAuth0();
     const [progress, setProgress] = useState(null);
     const [progressError, setProgressError] = useState("");
 
@@ -36,7 +35,7 @@ export function ProgressProvider({ children }) {
 
         try {
             const body = await request(
-                `/api/progress/${courseId}?username=${encodeURIComponent(username)}`,
+                `/api/progress/${courseId}`,
             );
             setProgress(body.progress);
             setProgressError("");
@@ -45,32 +44,32 @@ export function ProgressProvider({ children }) {
             setProgressError(error.message);
             return null;
         }
-    }, [isAuthenticated, request, username]);
+    }, [isAuthenticated, request]);
 
     const saveProgress = useCallback(async (courseId, updates) => {
         const body = await request(`/api/progress/${courseId}`, {
             method: "PUT",
-            body: JSON.stringify({ ...updates, username }),
+            body: JSON.stringify(updates),
         });
         setProgress(body.progress);
         return body.progress;
-    }, [request, username]);
+    }, [request]);
 
     const recordAttempt = useCallback((courseId, taskIndex, attempt) => (
         request(`/api/progress/${courseId}/tasks/${taskIndex}/attempts`, {
             method: "POST",
-            body: JSON.stringify({ ...attempt, username }),
+            body: JSON.stringify(attempt),
         })
-    ), [request, username]);
+    ), [request]);
 
     const resetProgress = useCallback(async () => {
         await request("/api/progress", {
             method: "DELETE",
-            body: JSON.stringify({ username }),
+            body: JSON.stringify({}),
         });
         setProgress(null);
         setProgressError("");
-    }, [request, username]);
+    }, [request]);
 
     const value = useMemo(
         () => ({

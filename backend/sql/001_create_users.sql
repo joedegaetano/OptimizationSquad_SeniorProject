@@ -1,35 +1,34 @@
+-- dialect=PostgreSQL
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS "USER_PROFILE" (
     "UID" TEXT PRIMARY KEY,
+    "USERNAME" TEXT NOT NULL,
     points INTEGER NOT NULL DEFAULT 0,
     "avatarID" INTEGER NOT NULL DEFAULT 1
 );
 
 DO $$
 BEGIN
-    IF EXISTS (
+    IF NOT EXISTS (
         SELECT 1
         FROM information_schema.columns
         WHERE table_schema = 'public'
           AND table_name = 'USER_PROFILE'
           AND column_name = 'USERNAME'
     ) THEN
-        EXECUTE $migration$
-            UPDATE "USER_PROFILE"
-            SET "UID" = "USERNAME"
-            WHERE "USERNAME" IS NOT NULL
-              AND "USERNAME" <> ''
-              AND "UID" <> "USERNAME"
-              AND NOT EXISTS (
-                  SELECT 1
-                  FROM "USER_PROFILE" existing
-                  WHERE existing."UID" = "USER_PROFILE"."USERNAME"
-              )
-        $migration$;
-
-        EXECUTE 'ALTER TABLE "USER_PROFILE" DROP COLUMN "USERNAME"';
+        ALTER TABLE "USER_PROFILE" ADD COLUMN "USERNAME" TEXT;
+        UPDATE "USER_PROFILE" SET "USERNAME" = "UID" WHERE "USERNAME" IS NULL;
+        ALTER TABLE "USER_PROFILE" ALTER COLUMN "USERNAME" SET NOT NULL;
     END IF;
+
+    ALTER TABLE "USER_PROFILE"
+        ALTER COLUMN "avatarID" SET DEFAULT 1;
+    UPDATE "USER_PROFILE"
+        SET "avatarID" = 1
+        WHERE "avatarID" IS NULL;
+    ALTER TABLE "USER_PROFILE"
+        ALTER COLUMN "avatarID" SET NOT NULL;
 END $$;
 
 CREATE TABLE IF NOT EXISTS "USER_PROGRESS" (
@@ -63,7 +62,7 @@ CREATE INDEX IF NOT EXISTS "USER_PROFILE_POINTS_LOOKUP"
 CREATE OR REPLACE VIEW "LEADERBOARD" AS
 SELECT
     ROW_NUMBER() OVER (ORDER BY points DESC, "UID") AS rank,
-    "UID" AS "uid",
+    "USERNAME" AS "uid",
     points,
     "avatarID" AS "avatarID"
 FROM "USER_PROFILE";
