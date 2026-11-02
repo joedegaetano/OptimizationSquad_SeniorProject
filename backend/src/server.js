@@ -96,11 +96,41 @@ function validCourseId(courseId) {
   return typeof courseId === 'string' && /^[a-z0-9-]{1,80}$/.test(courseId);
 }
 
-function requestUsername(req) {
-  const candidate = req.body?.username || req.query?.username;
-  return typeof candidate === 'string' && candidate.trim() !== ''
-    ? candidate.trim().slice(0, 80)
+function auth0Subject(req) {
+  return typeof req.auth?.sub === 'string' && req.auth.sub.trim() !== ''
+    ? req.auth.sub
     : null;
+}
+
+function requestedUsername(body = {}) {
+  return typeof body.username === 'string' && body.username.trim() !== ''
+    ? body.username.trim().slice(0, 80)
+    : null;
+}
+
+async function ensureProfileSchema() {
+  await pool.query(`
+    ALTER TABLE "USER_PROFILE"
+    ADD COLUMN IF NOT EXISTS "USERNAME" TEXT
+  `);
+  await pool.query(`
+    UPDATE "USER_PROFILE"
+    SET "USERNAME" = "UID"
+    WHERE "USERNAME" IS NULL OR "USERNAME" = ''
+  `);
+  await pool.query(`
+    ALTER TABLE "USER_PROFILE"
+    ALTER COLUMN "USERNAME" SET NOT NULL
+  `);
+  await pool.query(`
+    ALTER TABLE "USER_PROFILE"
+    ALTER COLUMN "avatarID" SET DEFAULT 1
+  `);
+  await pool.query(`
+    UPDATE "USER_PROFILE"
+    SET "avatarID" = 1
+    WHERE "avatarID" IS NULL
+  `);
 }
 
 function progressPayload(body = {}) {
@@ -148,22 +178,24 @@ function validateTaskAttempt(body = {}) {
 }
 
 app.post('/api/user-profile/ensure', requireAuth0Token, async (req, res) => {
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
+  const username = requestedUsername(req.body) || uid;
 
   if (typeof uid !== 'string' || uid.trim() === '') {
     return res.status(400).json({
       status: 'error',
-      message: 'An Auth0 username is required',
+      message: 'An Auth0 subject is required',
     });
   }
 
   try {
+    await ensureProfileSchema();
     const result = await pool.query(
-      `INSERT INTO "USER_PROFILE" ("UID")
-       VALUES ($1)
+      `INSERT INTO "USER_PROFILE" ("UID", "USERNAME")
+       VALUES ($1, $2)
        ON CONFLICT ("UID") DO NOTHING
-       RETURNING "UID", points, "avatarID"`,
-      [uid],
+       RETURNING "UID", "USERNAME", points, "avatarID"`,
+      [uid, username],
     );
 
     if (result.rowCount > 0) {
@@ -174,7 +206,7 @@ app.post('/api/user-profile/ensure', requireAuth0Token, async (req, res) => {
     }
 
     const existingProfile = await pool.query(
-      `SELECT "UID", points, "avatarID"
+      `SELECT "UID", "USERNAME", points, "avatarID"
        FROM "USER_PROFILE"
        WHERE "UID" = $1`,
       [uid],
@@ -193,13 +225,13 @@ app.post('/api/user-profile/ensure', requireAuth0Token, async (req, res) => {
 });
 
 app.patch('/api/user-profile/avatar', requireAuth0Token, async (req, res) => {
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
   const avatarID = Number(req.body?.avatarID);
 
   if (typeof uid !== 'string' || uid.trim() === '') {
     return res.status(400).json({
       status: 'error',
-      message: 'An Auth0 username is required',
+      message: 'An Auth0 subject is required',
     });
   }
 
@@ -211,6 +243,7 @@ app.patch('/api/user-profile/avatar', requireAuth0Token, async (req, res) => {
   }
 
   try {
+    await ensureProfileSchema();
     const result = await pool.query(
       `UPDATE "USER_PROFILE"
        SET "avatarID" = $1
@@ -240,10 +273,10 @@ app.patch('/api/user-profile/avatar', requireAuth0Token, async (req, res) => {
 
 app.get('/api/progress/:courseId', requireAuth0Token, async (req, res) => {
   const { courseId } = req.params;
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
 
   if (!validCourseId(courseId) || !uid) {
-    return res.status(400).json({ status: 'error', message: 'A valid username and course ID are required' });
+    return res.status(400).json({ status: 'error', message: 'A valid Auth0 subject and course ID are required' });
   }
 
   try {
@@ -301,12 +334,12 @@ app.get('/api/leaderboard', requireAuth0Token, async (req, res) => {
 });
 
 app.delete('/api/progress', requireAuth0Token, async (req, res) => {
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
   const client = await pool.connect();
 
   if (!uid) {
     client.release();
-    return res.status(400).json({ status: 'error', message: 'A username is required' });
+    return res.status(400).json({ status: 'error', message: 'An Auth0 subject is required' });
   }
 
   try {
@@ -339,11 +372,11 @@ app.delete('/api/progress', requireAuth0Token, async (req, res) => {
 
 app.put('/api/progress/:courseId', requireAuth0Token, async (req, res) => {
   const { courseId } = req.params;
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
   const updates = progressPayload(req.body);
 
   if (!validCourseId(courseId) || !uid || Object.keys(updates).length === 0) {
-    return res.status(400).json({ status: 'error', message: 'A valid username and progress updates are required' });
+    return res.status(400).json({ status: 'error', message: 'A valid Auth0 subject and progress updates are required' });
   }
 
   try {
@@ -383,7 +416,7 @@ app.put('/api/progress/:courseId', requireAuth0Token, async (req, res) => {
 
 app.post('/api/progress/:courseId/tasks/:taskIndex/attempts', requireAuth0Token, async (req, res) => {
   const { courseId, taskIndex: taskIndexParam } = req.params;
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
   const taskIndex = Number(taskIndexParam);
   const validationError = validateTaskAttempt({ ...req.body, taskIndex });
 
@@ -421,10 +454,10 @@ app.post('/api/progress/:courseId/tasks/:taskIndex/attempts', requireAuth0Token,
 
 app.get('/api/progress/:courseId/history', requireAuth0Token, async (req, res) => {
   const { courseId } = req.params;
-  const uid = requestUsername(req);
+  const uid = auth0Subject(req);
 
   if (!validCourseId(courseId) || !uid) {
-    return res.status(400).json({ status: 'error', message: 'A valid username and course ID are required' });
+    return res.status(400).json({ status: 'error', message: 'A valid Auth0 subject and course ID are required' });
   }
 
   try {
@@ -448,7 +481,7 @@ app.get('/api/progress/:courseId/history', requireAuth0Token, async (req, res) =
   }
 });
 
-app.post('/api/run', async (req, res) => {
+app.post('/api/run', requireAuth0Token, async (req, res) => {
   const source = req.body?.source;
 
   if (typeof source !== 'string') {

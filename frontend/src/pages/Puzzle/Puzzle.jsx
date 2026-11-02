@@ -834,7 +834,7 @@ function TutorialBody({ text }) {
 
 export default function Puzzle() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth0();
+  const { getAccessTokenSilently, isAuthenticated } = useAuth0();
   const {
     loadProgress,
     saveProgress,
@@ -1130,7 +1130,10 @@ export default function Puzzle() {
     try {
       const response = await fetch(`${API_URL}/api/run`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAccessTokenSilently()}`,
+        },
         body: JSON.stringify({ source: missionInput }),
       });
       result = await response.json();

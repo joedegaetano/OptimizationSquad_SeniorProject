@@ -11,8 +11,14 @@ This scaffold now includes:
 ### 1) Start PostgreSQL
 
 ```bash
+cp .env.example .env
+# Replace DB_PASSWORD in .env with a long random value.
 docker compose up -d
 ```
+
+Use the same database values in `backend/.env` before starting the backend.
+PostgreSQL is bound to localhost only and is not published to other network
+interfaces.
 
 ### 2) Pull compiler docker image
 

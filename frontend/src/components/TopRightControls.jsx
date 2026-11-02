@@ -38,7 +38,7 @@ export default function TopRightControls({ onNavigate }) {
                 aria-label="Open profile"
                 onClick={() => navigateTo("/Profile")}
             >
-                <UserIcon avatarID={profile?.avatarID} />
+                <UserIcon avatarID={profile?.avatarID ?? 1} />
             </button>
 
             <button
