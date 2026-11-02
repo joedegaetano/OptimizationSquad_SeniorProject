@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="optimization_squad@localhost" uuid="f6a42d4e-2468-4243-a673-24d2432f5127">
+    <data-source source="LOCAL" name="optimization_squad@127.0.0.1" uuid="ae674ccc-e6d4-4aa3-a3c6-cef157a0150f">
       <driver-ref>postgresql</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>org.postgresql.Driver</jdbc-driver>
-      <jdbc-url>jdbc:postgresql://localhost:5432/optimization_squad</jdbc-url>
-      <user-name>postgres</user-name>
+      <jdbc-url>jdbc:postgresql://127.0.0.1:5432/optimization_squad</jdbc-url>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
   </component>
