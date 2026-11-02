@@ -7,6 +7,7 @@ const {runCpp} = require('./codeRunner');
 
 dotenv.config();
 
+// noinspection SqlResolve,SqlNoDataSourceInspection
 const pool = require('./db');
 
 const app = express();

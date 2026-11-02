@@ -486,6 +486,7 @@ const missionContents = [
     codeParts: [
       {
         type: "text",
+        // language=TEXT
         value: "#include <iostream>\nusing namespace std;\n\nstruct Coordinate {\n        float x;\n        float y;\n        float z;\n};\nint main() {\n    // CORRUPTED TELEMETRY\n    Coordinate currentPosition = {-9999.0f, -9999.0f, -9999.0f};\n    float freshX, freshY, freshZ;\n\n    cout << \"Enter safe X, Y, Z coordinates: \";\n\n    // (1) READ FRESH COORDINATES FROM INPUT\n    ",
       },
       {
@@ -564,6 +565,7 @@ const missionContents = [
     codeParts: [
       {
         type: "text",
+        // language=TEXT
         value: "#include <iostream>\n#include <vector>\nusing namespace std;\n\nstruct Fuse {\n        bool isBlown;\n};\n\nint main(){\n    vector<Fuse> fuses = { {false}, {true}, {true}, {false}, {true} };\n\n    // (1) REPLACE THE BLOWN FUSE AT INDEX 1 WITH A NEW Fuse WHERE isBlown = false\n    ",
       },
       {
