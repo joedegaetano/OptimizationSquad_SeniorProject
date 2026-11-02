@@ -93,7 +93,7 @@ export default function Leaderboard() {
                                         <div className="leaderboard-user">
                                             <img
                                                 className="leaderboard-avatar"
-                                                src={avatarImages[entry.avatarID - 1] || defaultProfileIcon}
+                                                src={avatarImages[(entry.avatarID ?? 1) - 1] || defaultProfileIcon}
                                                 alt=""
                                             />
                                             <span className="leaderboard-uid">{entry.uid}</span>
