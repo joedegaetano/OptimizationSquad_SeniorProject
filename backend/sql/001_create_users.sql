@@ -1,3 +1,4 @@
+-- dialect=PostgreSQL
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS "USER_PROFILE" (

@@ -20,6 +20,15 @@ Use the same database values in `backend/.env` before starting the backend.
 PostgreSQL is bound to localhost only and is not published to other network
 interfaces.
 
+### Configure WebStorm database inspections
+
+Create a PostgreSQL data source in WebStorm using host `localhost`, port
+`5432`, database `optimization_squad`, and the credentials from `.env`.
+Enable the `public` schema, then refresh/synchronize the data source. This
+allows WebStorm to resolve `USER_PROFILE`, `USER_PROGRESS`, and
+`USER_TASK_PROGRESS` in the backend SQL strings. Database credentials are
+intentionally not committed in project-level IDE files.
+
 ### 2) Pull compiler docker image
 
 ```bash
