@@ -40,16 +40,10 @@ export default function TopRightControls({ onNavigate }) {
                 <img src={pointGem} alt="Point Gem" width="50" height="50" />
                 <span>{profile?.points ?? 0} POINTS</span>
             </div>
+            <div>
 
-            <button
-                className="top-right-controls__button"
-                type="button"
-                aria-label="Open profile"
-                onClick={() => navigateTo("/Profile")}
-            >
                 <UserIcon avatarID={profile?.avatarID} />
-            </button>
-
+            </div>
             <button
                 className="top-right-controls__button"
                 type="button"

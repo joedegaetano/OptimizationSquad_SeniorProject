@@ -4,7 +4,7 @@ import { UserProfileContext } from "./UserProfileContext.js";
 
 export function UserProfileProvider({ children }) {
     const { getAccessTokenSilently, isAuthenticated, user } = useAuth0();
-    const profileUid = user?.nickname || user?.preferred_username || user?.name || user?.email;
+    const profileUid = user?.["https://localhost:5173/username"] || user?.nickname || user?.name || user?.email;
     const [profile, setProfile] = useState(null);
     const [profileError, setProfileError] = useState("");
     useEffect(() => {
