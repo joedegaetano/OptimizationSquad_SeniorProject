@@ -4,6 +4,7 @@ import pointGem from "../assets/pointGem.gif";
 import defaultProfileIcon from "../assets/default_profile_icon_darkmode.png";
 import settingsIcon from "../assets/settings_gear_icon_darkmode.png";
 import { useUserProfile } from "../context/UserProfileContext.js";
+import { User } from "@auth0/auth0-react";
 
 const avatarImages = Array.from({ length: 7 }, (_, index) => (
     new URL(`../assets/Avatar${index + 1}.png`, import.meta.url).href
@@ -16,6 +17,14 @@ function UserIcon({ avatarID }) {
             alt="Profile Icon"
             width="50"
             height="50"
+            style={{
+                width: "40px",
+                height: "40px",
+                minWidth: "50px",
+                flexShrink: 0,
+                objectFit: "contain",
+                display: "block",
+            }}
         />
     );
 }
@@ -38,7 +47,7 @@ export default function TopRightControls({ onNavigate }) {
                 aria-label="Open profile"
                 onClick={() => navigateTo("/Profile")}
             >
-                <UserIcon avatarID={profile?.avatarID ?? 1} />
+                <UserIcon avatarID={profile?.avatarID} />
             </button>
 
             <button

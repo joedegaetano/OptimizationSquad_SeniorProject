@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useNavigate } from "react-router-dom";
 import backBtn from "../../assets/button_back.png";
+import logoutBtn from "../../assets/button_logout.png";
+import loginBtn from "../../assets/button_login.png";
 import { useUserProfile } from "../../context/UserProfileContext.js";
 import { useProgress } from "../../context/ProgressContext.js";
 import TopRightControls from "../../components/TopRightControls.jsx";
@@ -16,6 +18,30 @@ function getInitialTheme() {
     const savedTheme = localStorage.getItem("theme");
     return savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
 }
+
+export function AuthButton() {
+        const { loginWithRedirect, logout, isAuthenticated, isLoading } = useAuth0();
+    
+        if (isLoading) return null;
+    
+        return isAuthenticated ? (
+            <>
+                <button
+                    className = "menu-button"
+                    aria-label="Log out"
+                    onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>
+                    <img src={logoutBtn} alt="Logout" width="167" height="67" />
+                </button>
+            </>
+        ) : (
+            <button
+                className = "menu-button"
+                aria-label="Log in"
+                onClick={() => loginWithRedirect()}>
+                <img src={loginBtn} alt="Login" width="167" height="67" />
+            </button>
+        );
+    }
 
 export default function Settings() {
     const navigate = useNavigate();
@@ -106,10 +132,10 @@ export default function Settings() {
             </button>
 
             <section className="settings-card">
-                <h1>User Settings</h1>
+                <h1>USER SETTINGS</h1>
 
                 <section className="settings-section">
-                    <h2>Choose your avatar</h2>
+                    <h2>CHOOSE YOUR AVATAR</h2>
                     <div className="avatar-grid" role="radiogroup" aria-label="Choose your avatar">
                         {avatars.map((avatar) => (
                             <button
@@ -143,7 +169,7 @@ export default function Settings() {
                 </section>
 
                 <section className="settings-section account-details">
-                    <h2>Your information</h2>
+                    <h2>YOUR INFORMATION</h2>
                     <dl>
                         <div><dt>Name</dt><dd>{displayName}</dd></div>
                         <div><dt>Email</dt><dd>{email}</dd></div>
@@ -167,7 +193,7 @@ export default function Settings() {
                 </section>
 
                 <section className="settings-section">
-                    <h2>Appearance</h2>
+                    <h2>APPEARANCE</h2>
                     <div className="theme-options" role="radiogroup" aria-label="Choose a color theme">
                         {["light", "dark"].map((option) => (
                             <label key={option} className={`theme-option ${theme === option ? "selected" : ""}`}>
@@ -184,8 +210,14 @@ export default function Settings() {
                     </div>
                 </section>
 
+                <section>
+                    <div>
+                        <AuthButton />
+                    </div>
+                </section>
+
                 <section className="settings-section settings-danger-zone">
-                    <h2>Reset progress</h2>
+                    <h2>RESET PROGRESS</h2>
                     <p>Delete your saved checkpoint and all previous task attempts.</p>
                     <button
                         className="reset-progress-button"

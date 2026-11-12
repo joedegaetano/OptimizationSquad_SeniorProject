@@ -30,6 +30,7 @@
 
 .settings-card h1 {
     margin: 0 0 28px;
+    font-family: "Share Tech Mono", "Courier New", monospace;
 }
 
 .settings-section {
@@ -40,6 +41,7 @@
 
 .settings-section h2 {
     margin-bottom: 16px;
+    font-family: "Share Tech Mono", "Courier New", monospace;
 }
 
 .avatar-grid {

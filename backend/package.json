@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@monaco-editor/react": "^4.8.0-rc.3",
     "cors": "^2.8.6",
     "dockerode": "^5.0.1",
     "dotenv": "^18.0.4",

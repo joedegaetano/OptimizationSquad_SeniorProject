@@ -12,7 +12,6 @@ import TopRightControls from '../../components/TopRightControls.jsx';
 const menuItems = [
   { image: startBtn, route: "/Puzzle", alt: "Start Operation to Mars" },
   { image: leaderboardBtn, route: "/Leaderboard", alt: "Leaderboard" },
-  { image: profileBtn, route: "/Profile", alt: "Profile" },
   { image: shopBtn, route: "/Shop", alt: "Shop" }
 ];
 
