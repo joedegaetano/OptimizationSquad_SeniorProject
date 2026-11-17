@@ -4,10 +4,9 @@ import { UserProfileContext } from "./UserProfileContext.js";
 
 export function UserProfileProvider({ children }) {
     const { getAccessTokenSilently, isAuthenticated, user } = useAuth0();
-    const profileUid = user?.nickname || user?.preferred_username || user?.name || user?.email;
+    const profileUid = user?.["https://localhost:5173/username"] || user?.nickname || user?.name || user?.email;
     const [profile, setProfile] = useState(null);
     const [profileError, setProfileError] = useState("");
-
     useEffect(() => {
         if (!isAuthenticated || typeof profileUid !== "string" || profileUid.trim() === "") {
             return;
@@ -24,7 +23,7 @@ export function UserProfileProvider({ children }) {
                         "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`,
                     },
-                    body: JSON.stringify({ username: profileUid }),
+                    body: JSON.stringify({ username }),
                 },
             ))
             .then(async (response) => {
@@ -38,7 +37,10 @@ export function UserProfileProvider({ children }) {
             })
             .then((nextProfile) => {
                 if (!cancelled) {
-                    setProfile(nextProfile);
+                    setProfile({
+                        ...nextProfile,
+                        avatarID: nextProfile?.avatarID ?? 1,
+                    });
                     setProfileError("");
                 }
             })
@@ -53,7 +55,7 @@ export function UserProfileProvider({ children }) {
         return () => {
             cancelled = true;
         };
-    }, [getAccessTokenSilently, isAuthenticated, profileUid]);
+    }, [getAccessTokenSilently, isAuthenticated, profileUid, username]);
 
     const updateAvatar = useCallback(async (avatarID) => {
         if (!isAuthenticated || typeof profileUid !== "string") {
@@ -69,7 +71,7 @@ export function UserProfileProvider({ children }) {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({ username: profileUid, avatarID }),
+                body: JSON.stringify({ avatarID }),
             },
         );
         const body = await response.json().catch(() => ({}));
@@ -78,8 +80,12 @@ export function UserProfileProvider({ children }) {
             throw new Error(body.message || "Unable to update avatar");
         }
 
-        setProfile(body.profile);
-        return body.profile;
+        const nextProfile = {
+            ...body.profile,
+            avatarID: body.profile?.avatarID ?? 1,
+        };
+        setProfile(nextProfile);
+        return nextProfile;
     }, [getAccessTokenSilently, isAuthenticated, profileUid]);
 
     const value = useMemo(

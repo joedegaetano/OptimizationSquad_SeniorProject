@@ -1,0 +1,229 @@
+.shop-page {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 60px;
+    box-sizing: border-box;
+    background-image: url("../../assets/menubackground.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-color: #363765;
+    color: #caff75;
+    font-family: "Orbitron", sans-serif;
+}
+
+/* Back button: top-left of the page, in the normal flow like the Settings page */
+.shop-back-button {
+    display: block;
+    align-self: flex-start;
+    margin: 32px 0 0 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.shop-back-button img {
+    display: block;
+}
+
+.shop-back-button:hover {
+    transform: scale(1.05);
+}
+
+.shop-back-button:focus-visible {
+    outline: 3px solid #caff75;
+    outline-offset: 4px;
+}
+
+.shop-title {
+    margin-top: 20px;
+    margin-bottom: 35px;
+    padding-top: 30px;
+    font-size: 72px;
+    text-align: center;
+    color: #caff75;
+    text-shadow:
+        0 0 4px #d4ff8f,
+        0 0 10px #b8ff5e,
+        0 0 19px rgb(172 255 91 / 65%);
+}
+
+.shop-points {
+    margin: 0 0 30px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.shop-message {
+    margin: 0 0 20px;
+    color: #ffb4b4;
+    font-size: 16px;
+}
+
+/* Backgrounds on the left, mascot cosmetics on the right */
+.shop-sections {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 60px;
+    width: 100%;
+    max-width: 1400px;
+    margin-bottom: 50px;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+.shop-section {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.shop-section-title {
+    margin: 0 0 25px;
+    font-size: 32px;
+    text-align: center;
+    color: #caff75;
+    text-shadow: 0 0 10px #b8ff5e;
+}
+
+.shop-items {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.shop-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+    padding: 24px 20px;
+    border: 2px solid rgb(202 255 117 / 45%);
+    border-radius: 12px;
+    background-color: rgb(20 20 50 / 55%);
+}
+
+/* Pixel art: keep edges crisp when scaled up */
+.shop-item-preview {
+    display: block;
+    height: auto;
+    image-rendering: pixelated;
+    border-radius: 6px;
+}
+
+.shop-items-backgrounds .shop-item-preview {
+    width: 240px;
+    max-width: 100%;
+}
+
+.shop-items-mascot .shop-item-preview {
+    width: 160px;
+    max-width: 100%;
+    background-color: rgb(255 255 255 / 90%);
+}
+
+.shop-item-name {
+    margin: 0;
+    font-size: 20px;
+}
+
+.shop-item-price {
+    margin: 0;
+    font-size: 16px;
+    opacity: 0.85;
+}
+
+/* The button is just a frame for the shared PNG */
+.shop-button {
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.shop-button img {
+    display: block;
+}
+
+.shop-button-buy:hover,
+.shop-button-select:hover {
+    transform: scale(1.03);
+}
+
+/* Active item can't be clicked again */
+.shop-button-active {
+    cursor: default;
+}
+
+/* Can't afford this item yet */
+.shop-button-locked {
+    cursor: not-allowed;
+    filter: grayscale(0.8) brightness(0.7);
+}
+
+.shop-button-locked:hover {
+    transform: none;
+}
+
+.shop-button:focus-visible,
+.shop-back:focus-visible {
+    outline: 3px solid #caff75;
+    outline-offset: 4px;
+}
+
+.shop-back {
+    padding: 12px 28px;
+    border: 2px solid #caff75;
+    border-radius: 10px;
+    background: transparent;
+    color: #caff75;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.shop-back:hover {
+    background-color: rgb(202 255 117 / 15%);
+    transform: scale(1.03);
+}
+
+@media (max-width: 1150px) {
+    .shop-sections {
+        flex-direction: column;
+        align-items: center;
+        gap: 50px;
+    }
+}
+
+@media (max-width: 600px) {
+    .shop-title {
+        font-size: 44px;
+    }
+
+    .shop-items {
+        gap: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shop-button,
+    .shop-back {
+        transition: none;
+    }
+}

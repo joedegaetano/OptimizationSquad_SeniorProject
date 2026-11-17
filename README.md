@@ -11,8 +11,23 @@ This scaffold now includes:
 ### 1) Start PostgreSQL
 
 ```bash
+cp .env.example .env
+# Replace DB_PASSWORD in .env with a long random value.
 docker compose up -d
 ```
+
+Use the same database values in `backend/.env` before starting the backend.
+PostgreSQL is bound to localhost only and is not published to other network
+interfaces.
+
+### Configure WebStorm database inspections
+
+Create a PostgreSQL data source in WebStorm using host `localhost`, port
+`5432`, database `optimization_squad`, and the credentials from `.env`.
+Enable the `public` schema, then refresh/synchronize the data source. This
+allows WebStorm to resolve `USER_PROFILE`, `USER_PROGRESS`, and
+`USER_TASK_PROGRESS` in the backend SQL strings. Database credentials are
+intentionally not committed in project-level IDE files.
 
 ### 2) Pull compiler docker image
 
@@ -39,6 +54,7 @@ Rate limiting is enabled for `/api/*` routes and can be configured with `RATE_LI
 ```bash
 cd frontend
 npm install
+npm install @auth0/auth0-react@2.x
 npm run dev
 ```
 

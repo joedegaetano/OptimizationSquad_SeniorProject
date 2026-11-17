@@ -1,0 +1,166 @@
+FUNCTIONAL DOCUMENTATION
+========================
+
+Feature: Immutable usernames and Auth0-based user progress
+Date: 2026-10-31
+
+1. PURPOSE
+----------
+
+User identity and saved progress are tied to the stable Auth0 subject claim
+(`sub`) rather than to a username, nickname, email address, or other editable
+profile value. The username is retained only as a read-only display value.
+
+This prevents a user from changing their username to access another user's
+profile, progress, points, avatar, or task history. It also ensures that
+progress continues to belong to the same Auth0 account when a display name or
+username changes in Auth0.
+
+2. USER-VISIBLE BEHAVIOR
+------------------------
+
+- A signed-in user sees their Auth0 username in User Settings as account
+  information.
+- There is no username-editing control in the application.
+- Avatar changes remain available through User Settings.
+- Progress reset remains available to the signed-in user.
+- Logging out ends the Auth0 session and returns the user to the main menu.
+- After logging in again, the application requests progress using the verified
+  Auth0 identity and restores the account's saved progress.
+
+3. IDENTITY RULES
+-----------------
+
+The backend validates the bearer token with Auth0. The validated token's
+`sub` claim is the only identity value used for database ownership checks.
+The client cannot select the user record by sending a username or UID.
+
+The username may be sent only during first-time profile initialization. The
+backend stores it when creating the profile and never updates it afterward.
+There is no API endpoint that changes USER_PROFILE.USERNAME.
+
+If the username changes in Auth0 after profile creation, the application's
+stored username remains unchanged by design. A future administrative migration
+or support process may update display names separately, but normal users
+cannot do so.
+
+4. DATABASE MODEL
+-----------------
+
+USER_PROFILE:
+
+- UID: primary key containing the Auth0 `sub` value.
+- USERNAME: required, read-only display value captured at profile creation.
+- points: user's accumulated points.
+- avatarID: selected avatar; new profiles default to avatar 1.
+
+USER_PROGRESS:
+
+- UID references USER_PROFILE.UID.
+- COURSE_ID identifies the course.
+- Stores the current task, completed task, completed tutorials, and intro
+  state.
+
+USER_TASK_PROGRESS:
+
+- UID references USER_PROFILE.UID.
+- Stores task attempts, status, score, submitted answers, and creation time.
+
+All progress and attempt queries use the Auth0 subject from the verified
+request token. No request-body or query-string username is used as a database
+lookup key.
+
+5. API CONTRACT
+---------------
+
+POST /api/user-profile/ensure
+
+- Requires a valid Auth0 bearer token.
+- Uses token `sub` as USER_PROFILE.UID.
+- Accepts an optional `username` only for first-time profile creation.
+- Creates the profile if the Auth0 subject does not already exist.
+- Returns the existing profile without changing USERNAME when the profile
+  already exists.
+
+PATCH /api/user-profile/avatar
+
+- Requires a valid Auth0 bearer token.
+- Updates only the avatar belonging to token `sub`.
+- Does not accept a username or UID selector.
+
+GET /api/progress/:courseId
+
+- Requires a valid Auth0 bearer token.
+- Loads progress for token `sub`.
+
+PUT /api/progress/:courseId
+
+- Requires a valid Auth0 bearer token.
+- Saves progress for token `sub`.
+
+POST /api/progress/:courseId/tasks/:taskIndex/attempts
+
+- Requires a valid Auth0 bearer token.
+- Records an attempt for token `sub`.
+
+GET /api/progress/:courseId/history
+
+- Requires a valid Auth0 bearer token.
+- Returns attempt history for token `sub`.
+
+DELETE /api/progress
+
+- Requires a valid Auth0 bearer token.
+- Resets progress, attempts, and points for token `sub`.
+
+6. FRONTEND DATA FLOW
+---------------------
+
+UserProfileContext:
+
+- Uses `user.sub` to identify the authenticated account.
+- Sends the display username only during profile initialization.
+- Sends no username when updating the avatar.
+
+ProgressContext:
+
+- Does not append username to progress URLs or request bodies.
+- Uses the access token on every request.
+- Lets the backend derive the account from the validated token.
+
+Settings:
+
+- Displays the username from the Auth0 user object.
+- Provides avatar selection, theme selection, progress reset, and logout.
+- Does not provide a username-editing control.
+
+7. DATABASE DEPLOYMENT
+----------------------
+
+The schema file is:
+
+backend/sql/001_create_users.sql
+
+For a new database, USER_PROFILE is created with UID and USERNAME.
+For an existing database that has USER_PROFILE without USERNAME, the schema
+adds USERNAME and copies the existing UID value into it as a temporary
+display value.
+
+Existing profiles created before this change used usernames as UID values.
+When a returning user signs in, profile initialization uses the authenticated
+display username to locate that legacy row, then transactionally updates the
+UID in USER_PROFILE, USER_PROGRESS, and USER_TASK_PROGRESS to the verified
+Auth0 `sub`. The stored USERNAME remains unchanged for display in rankings.
+If the display username does not match a legacy row, no automatic identity
+mapping is attempted.
+
+8. SECURITY REQUIREMENTS
+------------------------
+
+- Never accept a client-provided UID, username, email, or nickname as an
+  ownership selector.
+- Never update USER_PROFILE.USERNAME from a normal user request.
+- Require and validate the Auth0 bearer token on profile and progress routes.
+- Keep Auth0 configuration and database credentials in environment variables.
+- Use parameterized SQL queries for all identity and progress operations.
+- Preserve foreign keys and ON DELETE CASCADE behavior for account data.

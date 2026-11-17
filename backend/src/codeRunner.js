@@ -2,11 +2,30 @@ const Docker = require('dockerode');
 
 const docker = new Docker();
 
-const COMPILE_TIMEOUT = 10;
+const COMPILE_TIMEOUT = 30;
 const RUN_TIMEOUT = 3;
-const TOTAL_TIMEOUT = 20;
+const TOTAL_TIMEOUT = 40;
 const MAX_SOURCE_LENGTH = 8192;
 const MAX_OUTPUT_LENGTH = 8192;
+
+function decodeDockerLogs(logs) {
+    const output = [];
+    let offset = 0;
+
+    while (offset + 8 <= logs.length) {
+        const frameLength = logs.readUInt32BE(offset + 4);
+        const frameEnd = offset + 8 + frameLength;
+
+        if (frameEnd > logs.length) {
+            break;
+        }
+
+        output.push(logs.subarray(offset + 8, frameEnd));
+        offset = frameEnd;
+    }
+
+    return Buffer.concat(output).toString('utf8');
+}
 
 async function runCpp(source){
     if(typeof source !== 'string'){
@@ -24,9 +43,10 @@ async function runCpp(source){
         container = await docker.createContainer({
             Image: "gcc:14",
             User: "65534:65534",
-            Tty: true,
+            Tty: false,
             AttachStdout: true,
             AttachStderr: true,
+            AttachStdin: false,
             OpenStdin: false,
 
             Cmd: [
@@ -39,6 +59,9 @@ async function runCpp(source){
 
                     status=$?
                     if [ "$status" -ne 0 ]; then
+                        if [ "$status" -eq 124 ]; then
+                            printf '%s\n' '__COMPILE_TIMEOUT__' >&2
+                        fi
                         exit "$status"
                     fi
 
@@ -50,6 +73,11 @@ async function runCpp(source){
                         fi
                         exit 1
                     '
+                    status=$?
+                    if [ "$status" -eq 124 ]; then
+                        printf '%s\n' '__RUN_TIMEOUT__' >&2
+                    fi
+                    exit "$status"
                 `
             ],
 
@@ -80,7 +108,7 @@ async function runCpp(source){
         await container.start();
 
         const result = await Promise.race([
-            container.wait().then(data => ({
+            container.wait({ condition: "not-running" }).then(data => ({
                 exitCode: data.StatusCode,
                 timedOut: data.StatusCode === 124
             })),
@@ -99,6 +127,7 @@ async function runCpp(source){
 
         if (result.timedOut){
             await container.kill().catch(()=>{});
+            await container.wait({ condition: "not-running" }).catch(()=>{});
         }
 
         const logs = await container.logs({
@@ -106,18 +135,29 @@ async function runCpp(source){
             stderr: true,
             follow: false
         });
+        const output = decodeDockerLogs(logs);
+        const compileTimedOut = output.includes('__COMPILE_TIMEOUT__');
+        const runTimedOut = output.includes('__RUN_TIMEOUT__');
+        const cleanOutput = output
+            .replace('__COMPILE_TIMEOUT__', '')
+            .replace('__RUN_TIMEOUT__', '')
+            .trim();
 
         return {
             ...result,
             success: !result.timedOut && result.exitCode === 0,
-            errorCode: result.timedOut
-                ? 'TIME_LIMIT_EXCEEDED'
+            errorCode: compileTimedOut
+                ? 'COMPILE_TIMEOUT'
+                : runTimedOut
+                    ? 'RUN_TIMEOUT'
+                    : result.timedOut
+                        ? 'TIME_LIMIT_EXCEEDED'
                 : result.exitCode === 0
                     ? null
                     : result.exitCode === 137
                         ? 'PROCESS_KILLED'
                         : 'EXECUTION_FAILED',
-            output: logs.toString().slice(0, MAX_OUTPUT_LENGTH)
+            output: cleanOutput.slice(0, MAX_OUTPUT_LENGTH)
         };
     } finally {
         clearTimeout(timer);

@@ -1,3 +1,5 @@
+-- dialect=PostgreSQL
+-- noinspection SqlDialectInspection
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS "USER_PROFILE" (
