@@ -1021,7 +1021,7 @@ export default function Puzzle() {
     // oxlint-disable-next-line react/set-state-in-effect
     setMissionInput(getStarterCode(currentMission));
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentTaskIndex]);
+  }, [currentTaskIndex, currentMission]);
 
   useEffect(() => {
     const alreadyCompleted = completedTutorials.includes(currentTaskIndex);
@@ -1035,7 +1035,7 @@ export default function Puzzle() {
     setShowMissionScene(false);
     setExercisePassed(false);
     setExerciseAnswers({});
-    setMissionInput("");
+    //setMissionInput("");
     setMissionPassed(false);
 
     setTerminalOutput([
