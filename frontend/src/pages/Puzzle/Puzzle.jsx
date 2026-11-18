@@ -6,7 +6,49 @@ import Editor, { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
 
 import mascotRobot from "../../assets/mascot_default_animation.gif";
-import testVideo from "../../assets/intro_scene_interim.mp4"
+import introVideo from "../../assets/Scenes_Audio/IntroScene.mp4"
+
+import task1DefaultVideo from "../../assets/Scenes_Audio/Task1-Default-Audio.mp4"
+import task1SuccessVideo from "../../assets/Scenes_Audio/Task1-Success-Audio.mp4"
+import task1FailVideo from "../../assets/Scenes_Audio/Task1-Fail-Audio.mp4"
+import task1BackgroundMusic from "../../assets/Scenes_Audio/Task1-Background-Audio.mp4"
+
+import task2DefaultVideo from "../../assets/Scenes_Audio/Task2-Default-Audio.mp4"
+import task2SuccessVideo from "../../assets/Scenes_Audio/Task2-Success-Audio.mp4"
+import task2FailVideo from "../../assets/Scenes_Audio/Task2-Fail-Audio.mp4"
+// import task2BackgroundMusic from "../../assets/Scenes_Audio/Task2-Background-Audio.mp4"
+
+import task3DefaultVideo from "../../assets/Scenes_Audio/Task3-Default-Audio.mp4"
+import task3SuccessVideo from "../../assets/Scenes_Audio/Task3-Success-Audio.mp4"
+import task3FailVideo from "../../assets/Scenes_Audio/Task3-Fail-Audio.mp4"
+// import task3BackgroundMusic from "../../assets/Scenes_Audio/Task3-Background-Audio.mp4"
+
+import task4DefaultVideo from "../../assets/Scenes_Audio/Task4-Default-Audio.mp4"
+import task4SuccessVideo from "../../assets/Scenes_Audio/Task4-Success-Audio.mp4"
+import task4FailVideo from "../../assets/Scenes_Audio/Task4-Fail-Audio.mp4"
+// import task4BackgroundMusic from "../../assets/Scenes_Audio/Task4-Background-Audio.mp4"
+
+import task5DefaultVideo from "../../assets/Scenes_Audio/Task5-Default-Audio.mp4"
+import task5SuccessVideo from "../../assets/Scenes_Audio/Task5-Success-Audio.mp4"
+import task5FailVideo from "../../assets/Scenes_Audio/Task5-Fail-Audio.mp4"
+// import task5BackgroundMusic from "../../assets/Scenes_Audio/Task5-Background-Audio.mp4"
+
+import task6DefaultVideo from "../../assets/Scenes_Audio/Task6-Default-Audio.mp4"
+import task6SuccessVideo from "../../assets/Scenes_Audio/Task6-Success-Audio.mp4"
+import task6FailVideo from "../../assets/Scenes_Audio/Task6-Fail-Audio.mp4"
+// import task6BackgroundMusic from "../../assets/Scenes_Audio/Task6-Background-Audio.mp4"
+
+import task7DefaultVideo from "../../assets/Scenes_Audio/Task7-Default-Audio.mp4"
+import task7SuccessVideo from "../../assets/Scenes_Audio/Task7-Success-Audio.mp4"
+import task7FailVideo from "../../assets/Scenes_Audio/Task7-Fail-Audio.mp4"
+// import task7BackgroundMusic from "../../assets/Scenes_Audio/Task7-Background-Audio.mp4"
+
+import task8DefaultVideo from "../../assets/Scenes_Audio/Task8-Default-Audio.mp4"
+import task8SuccessVideo from "../../assets/Scenes_Audio/Task8-Success-Audio.mp4"
+import task8FailVideo from "../../assets/Scenes_Audio/Task8-Fail-Audio.mp4"
+// import task8BackgroundMusic from "../../assets/Scenes_Audio/Task8-Background-Audio.mp4"
+
+
 import TopRightControls from "../../components/TopRightControls.jsx";
 import { useProgress } from "../../context/ProgressContext.js";
 
@@ -89,6 +131,49 @@ function MissionStatusTracker({
       </section>
   );
 }
+
+const missionVideoMap = [
+  {
+    default: task1DefaultVideo,
+    success: task1SuccessVideo,
+    failure: task1FailVideo,
+  },
+  {
+    default: task2DefaultVideo,
+    success: task2SuccessVideo,
+    failure: task2FailVideo,
+  },
+  {
+    default: task3DefaultVideo,
+    success: task3SuccessVideo,
+    failure: task3FailVideo,
+  },
+  {
+    default: task4DefaultVideo,
+    success: task4SuccessVideo,
+    failure: task4FailVideo,
+  },
+  {
+    default: task5DefaultVideo,
+    success: task5SuccessVideo,
+    failure: task5FailVideo,
+  },
+  {
+    default: task6DefaultVideo,
+    success: task6SuccessVideo,
+    failure: task6FailVideo,
+  },
+  {
+    default: task7DefaultVideo,
+    success: task7SuccessVideo,
+    failure: task7FailVideo,
+  },
+  {
+    default: task8DefaultVideo,
+    success: task8SuccessVideo,
+    failure: task8FailVideo,
+  },
+]
 
 const taskContents = [
   {
@@ -479,29 +564,28 @@ const missionContents = [
   null,
   {
     instructions:
-      "Null 5",
-    placeholder: "Type command here...",
-    correctAnswer: "password",
+      "MISSION OBJECTIVE: Restore the corrupted navigation coordinates. Read the fresh X, Y, and Z values, then create a new Coordinate object and assign it to currentPosition. Execute the program to verify the restored coordinates.",
+      correctAnswer: "Telemetry restored!\nX: 100\nY: 200\nZ: 300",
 
     codeParts: [
       {
         type: "text",
         // language=TEXT
-        value: "#include <iostream>\nusing namespace std;\n\nstruct Coordinate {\n        float x;\n        float y;\n        float z;\n};\nint main() {\n    // CORRUPTED TELEMETRY\n    Coordinate currentPosition = {-9999.0f, -9999.0f, -9999.0f};\n    float freshX, freshY, freshZ;\n\n    cout << \"Enter safe X, Y, Z coordinates: \";\n\n    // (1) READ FRESH COORDINATES FROM INPUT\n    ",
+        value: "#include <iostream>\nusing namespace std;\n\nstruct Coordinate {\n        float x;\n        float y;\n        float z;\n};\nint main() {\n    // CORRUPTED TELEMETRY\n    Coordinate currentPosition = {-9999.0f, -9999.0f, -9999.0f};\n    float freshX = 100.0f;\n    float freshY = 200.0f;\n    float freshZ = 300.0f;\n\n    // (1) CREATE A FRESH COORDINATE OBJECT USING VARIABLE NAMED freshPosition\n    ",
       },
       {
         type: "input",
         id: "task5_line1",
-        correctAnswer: "cin >> freshX >> freshY>> freshZ;",
+        correctAnswer: "Coordinate freshPosition = {freshX, freshY, freshZ};",
       },
       {
         type: "text",
-        value: "\n    // (2) CREATE A FRESH COORDINATE OBJECT AND ASSIGN IT TO currentPosition\n    ",
+        value: "\n    // (2) ASSIGN freshPosition TO currentPosition\n    ",
       },
       {
         type: "input",
         id: "task5_line2",
-        correctAnswer: "currentPosition = Coordinate(freshX, freshY, freshZ);",
+        correctAnswer: "currentPosition = freshPosition;",
       },     
       {
         type: "text",
@@ -511,9 +595,8 @@ const missionContents = [
   },
   {
     instructions:
-      "Null 6",
-    placeholder: "Type command here...",
-    correctAnswer: "password",
+      "MISSION OBJECTIVE: The fuel data stream is contaminated with invalid dust entries. Use stringstream to filter out the contaminated data and rebuild a clean stream containing only fuel entries separated by spaces.",
+    correctAnswer: "Clean fuel stream: fuel fuel fuel fuel",
 
     codeParts: [
       {
@@ -560,13 +643,13 @@ const missionContents = [
   },
   {
     instructions:
-      "Null 7",
+      "MISSION OBJECTIVE: Several fuses in the ship's power system have blown and need replacing. Use a vector to replace the damaged fuses at the specified indexes and restore the power system.",
+      correctAnswer: "Fuse0:OK\nFuse1:OK\nFuse2:OK\nFuse3:OK\nFuse4:OK",
 
     codeParts: [
       {
         type: "text",
-        // language=TEXT
-        value: "#include <iostream>\n#include <vector>\nusing namespace std;\n\nstruct Fuse {\n        bool isBlown;\n};\n\nint main(){\n    vector<Fuse> fuses = { {false}, {true}, {true}, {false}, {true} };\n\n    // (1) REPLACE THE BLOWN FUSE AT INDEX 1 WITH A NEW Fuse WHERE isBlown = false\n    ",
+        value: "#include <iostream>\n#include <vector>\nusing namespace std;\n\nstruct Fuse {\n     bool isBlown;\n};\n\nint main(){\n    vector<Fuse> fuses = { {false}, {true}, {true}, {false}, {true} };\n\n    // (1) REPLACE THE BLOWN FUSE AT INDEX 1 WITH A NEW Fuse WHERE isBlown = false\n    ",
       },
       {
         type: "input",
@@ -576,7 +659,7 @@ const missionContents = [
       },
       {
         type: "text",
-        value: "{\n    // (2) REPLACE THE BLOWN FUSE AT INDEX 2\n    "
+        value: "\n    // (2) REPLACE THE BLOWN FUSE AT INDEX 2\n    "
       },
       {
         type: "input",
@@ -586,7 +669,7 @@ const missionContents = [
       },
       {
         type: "text",
-        value: "{\n    // (3) REPLACE THE BLOWN FUSE AT INDEX 4\n    "
+        value: "\n    // (3) REPLACE THE BLOWN FUSE AT INDEX 4\n    "
       },
       {
         type: "input",
@@ -596,13 +679,14 @@ const missionContents = [
       },
       {
         type: "text", 
-        value: "\n    // CHECK EVERY FUSE\n    for (int i = 0; i < static_cast<int>(fuses.size()); i++) {\n        cout << \"Fuse\" << i << \":\" << (fuses[i].isBlown ? \"BLOWN\" : \"OK\") << endl;\n    }\n    return 0;\n}"
+        value: "\n    // CHECK EVERY FUSE\n    for (int i = 0; i < static_cast<int>(fuses.size()); i++) {\n        cout << \"Fuse\" << i << \":\"\n              << (fuses[i].isBlown ? \"BLOWN\" : \"OK\") << endl;\n    }\n    return 0;\n}"
       },
     ],
   },
   {
     instructions:
-      "Finish the try-catch code to establish a fail-safe catch",
+      "MISSION OBJECTIVE: The engine ignition sequence has encountered a critical system failure that could jeopardize the ship. Complete the try-catch structure to detect the error, safely shut down the engine, and keep the control system online.",
+    correctAnswer: "Starting engine ignition...\nERROR: Engine system failure!\nEngine safely shut down.\nControl system remains online.",
 
     codeParts: [
       {
@@ -617,7 +701,7 @@ const missionContents = [
       },
       {
         type: "text",
-        value: "{\n        cout << \"Starting engine ignition...\" << endl;\n\n        if (systemFailure) {\n           // (2) WRITE A THROW STATEMENT THAT OUTPUTS \"Engine system failure!\"\n           "
+        value: "{\n        cout << \"Starting engine ignition...\" << endl;\n\n        if (systemFailure) {\n           // (2) WRITE A THROW STATEMENT THAT OUTPUTS \"Engine system failure!\"\n\n           "
       },
       {
         type: "input",
@@ -637,7 +721,7 @@ const missionContents = [
       },
       {
         type: "text", 
-        value: "\n           cout << \"ERROR: \" << e.what() << endl;\n           cout << \"Engine safely shut down.\" << endl;\n    }\n\n    cout << \"Control system remains online.\" << endl;\n\n    return 0;\n}"
+        value: "{\n           cout << \"ERROR: \" << e.what() << endl;\n           cout << \"Engine safely shut down.\" << endl;\n    }\n\n    cout << \"Control system remains online.\" << endl;\n\n    return 0;\n}"
       },
     ],
   },
@@ -859,6 +943,7 @@ export default function Puzzle() {
   });
 
   const [showMissionScene, setShowMissionScene] = useState(false);
+  const [videoState, setVideoState] = useState("default");
   const [exercisePassed, setExercisePassed] = useState(false);
   const [exerciseAnswers, setExerciseAnswers] = useState({});
 
@@ -877,6 +962,7 @@ export default function Puzzle() {
   const tutorialPreviouslyCompleted = completedTutorials.includes(currentTaskIndex);
   const currentExercise = exerciseContents[currentTaskIndex];
   const currentMission = missionContents[currentTaskIndex];
+  const currentMissionVideo = missionVideoMap[currentTaskIndex]?.[videoState] ?? introVideo;
   const tutorialDisplayText = tutorialPreviouslyCompleted
     ? currentTutorial.text
     : displayedTutorialText;
@@ -1036,6 +1122,7 @@ export default function Puzzle() {
       });
 
       setShowMissionScene(true);
+      setVideoState("default");
 
       setTerminalOutput((previous) => [
         ...previous,
@@ -1115,7 +1202,7 @@ export default function Puzzle() {
           playsInline
           onEnded={() => setIsIntroFading(true)}
         >
-          <source src={testVideo} type="video/mp4" />
+          <source src={introVideo} type="video/mp4" />
         </video>
       </main>
     );
@@ -1165,7 +1252,7 @@ export default function Puzzle() {
 
     if (isCorrect) {
       setMissionPassed(true);
-
+      setVideoState("success");
       // Mark the tutorial as completed
       const updatedTutorials = [
         ...new Set([
@@ -1205,6 +1292,7 @@ export default function Puzzle() {
         "[SUCCESS] Mission objective completed."
       ]);
     } else {
+      setVideoState("failure");
       recordTaskAttempt(currentTaskIndex, {
         status: "failed",
         score: 0,
@@ -1382,6 +1470,7 @@ export default function Puzzle() {
                     
                     // Show mission scene video
                     setShowMissionScene(true);
+                    setVideoState("default");
 
                     setTerminalOutput((previous) => [
                       ...previous,
@@ -1396,9 +1485,21 @@ export default function Puzzle() {
 
             <div className="scene-content">
               {showMissionScene ? (
-                <video className="mission-video" autoPlay loop muted playsInline>
-                  <source src={testVideo} type="video/mp4" />
+                <>
+                <video
+                  key={`${currentTaskIndex}-${videoState}`}
+                  className='mission-video'
+                  autoPlay
+                  loop
+                  playsInline
+                >
+                  <source src={currentMissionVideo} type="video/mp4" />
                 </video>
+
+                <audio autoPlay loop>
+                  <source src={task1BackgroundMusic} type="audio/mp4" />
+                </audio>
+                </>
               ) : (
                 <div className="transmission">
                 <div className="transmission__header">
