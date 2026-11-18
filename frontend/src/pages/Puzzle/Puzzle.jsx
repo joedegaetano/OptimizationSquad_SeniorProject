@@ -741,6 +741,8 @@ function ExercisePanel({
                          answers,
                          setAnswers,
                          onSubmit,
+                         showSkipTutorial,
+                         onSkipTutorial,
                        }) {
   if (!exercise) {
     return (
@@ -767,16 +769,26 @@ function ExercisePanel({
             </div>
           {/* </div> */}
 
-          <button
-              type="button"
-              className="exercise-submit"
-              onClick={onSubmit}
-          >
-            SUBMIT
-          </button>
+          {/* EDIT HERE*/}
+          <div className="exercise-panel__buttons">
+            <button
+                type="button"
+                className="exercise-submit"
+                onClick={onSubmit}
+            >
+              SUBMIT
+            </button>
 
-          
-
+            {showSkipTutorial && (
+              <button
+                type="button"
+                className="end-tutorial"
+                onClick={onSkipTutorial}
+              >
+                SKIP TUTORIAL
+              </button>
+            )}
+          </div>
         </div>
 
         <pre className="exercise-code">
@@ -1395,6 +1407,19 @@ export default function Puzzle() {
                       answers={exerciseAnswers}
                       setAnswers={setExerciseAnswers}
                       onSubmit={handleExerciseSubmit}
+                      showSkipTutorial={tutorialPreviouslyCompleted && !showMissionScene && !exercisePassed && !missionPassed}
+                      onSkipTutorial={() => {
+                        setDisplayedTutorialText(currentTutorial.text);
+                        setExercisePassed(true);
+                        setShowMissionScene(true);
+                        setVideoState("default");
+
+                        setTerminalOutput((previous) => [
+                          ...previous,
+                          "[INFO} Tutorial and training module skipped.",
+                          "[MISSION COMMAND] Proceed to the mission objective."
+                        ]);
+                      }}
                   />
               ) : !missionPassed ? (
                   <MissionPanel
@@ -1458,7 +1483,7 @@ export default function Puzzle() {
           </div>
 
           <div className="scene-panel">
-            {tutorialPreviouslyCompleted && !showMissionScene && !exercisePassed && !missionPassed && (
+            {/* {tutorialPreviouslyCompleted && !showMissionScene && !exercisePassed && !missionPassed && (
               <button
                   type="button"
                   className="end-tutorial"
@@ -1481,7 +1506,7 @@ export default function Puzzle() {
                 >
                   SKIP TUTORIAL
                 </button>
-            )}
+            )} */}
 
             <div className="scene-content">
               {showMissionScene ? (
