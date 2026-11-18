@@ -22,6 +22,7 @@ import task3DefaultVideo from "../../assets/Scenes_Audio/Task3-Default-Audio.mp4
 import task3SuccessVideo from "../../assets/Scenes_Audio/Task3-Success-Audio.mp4"
 import task3FailVideo from "../../assets/Scenes_Audio/Task3-Fail-Audio.mp4"
 // import task3BackgroundMusic from "../../assets/Scenes_Audio/Task3-Background-Audio.mp4"
+import task3TutorialImage from "../../assets/binary_to_decimal_chart.jpg"
 
 import task4DefaultVideo from "../../assets/Scenes_Audio/Task4-Default-Audio.mp4"
 import task4SuccessVideo from "../../assets/Scenes_Audio/Task4-Success-Audio.mp4"
@@ -279,6 +280,7 @@ const cppConcepts = [
 
 const tutorialContents = [
   {
+    //Mission Command Transmission for Task 1
     transmissionId: "MC-001",
     sender: "MISSION COMMAND",
     title: "HULL BREACH RESPONSE",
@@ -330,24 +332,69 @@ Complete both missing operators in the code panel. Before you submit, consider:
 Choose the comparison operator and the repair operator. Do not change the variable, number, or messages. The correct choices make the first branch run when oxygen is too low and increase the current oxygenLevel by 25.`,
   },
   {
+    //Mission Command Transmission for Task 2
     transmissionId: "MC-002",
     sender: "MISSION COMMAND",
     title: "REACTOR CORE PROCEDURE",
-    text: "Tutorial content for puzzle 2 goes here.",
+    text: `A while loop repeats a block of code as long as a condition is true. When the condition becomes false, the loop stops.
+
+    --------------------------
+    
+    Take a look at the code to the left and follow along:
+
+    countdown is 3
+    it prints the number "3" with a newline
+    countdown = countdown - 1
+    countdown is now 2 and the loop starts over    
+    
+    *************************`,
   },
   {
+    //Mission Command Transmission for Task 3
     transmissionId: "MC-003",
     sender: "MISSION COMMAND",
     title: "COMMUNICATIONS PROCEDURE",
-    text: "Tutorial content for puzzle 3 goes here.",
+    text: `Bit wise operations allow C++ programs to manipulate individual bits (binary digits: 0 and 1) in numbers. Each bit represents part of a number's binary form.
+
+    & [AND] - gives 1 if both bits are 1. EXAMPLE: 0110 & 0011 ➤ 0010
+    | [OR]  - gives 1 if either bit is 1. EXAMPLE: 0110 | 0011 ➤ 0111
+    ^ [XOR] - gives 1 if the bits differ. EXAMPLE: 0110 ^ 0011 ➤ 0101
+    ~ [NOT] - flips every bit             EXAMPLE: 0101 ➤ 1010
+    << [LEFT SWITCH]  - shifts bits to the left.  EXAMPLE: 0110 ➤ 1100
+    >> [RIGHT SWITCH] - shifts bits to the right. EXAMPLE: 0110 ➤ 0011 
+
+    --------------------------
+    
+    ⓘ Take a look at the chart below that represents the last 4 digits of an 8-bit binary number, use this chart to assist you:`,
+
+    image: task3TutorialImage,
   },
   {
+    //Mission Command Transmission for Task 4
     transmissionId: "MC-004",
     sender: "MISSION COMMAND",
     title: "POWER GRID PROCEDURE",
-    text: "Tutorial content for puzzle 4 goes here.",
+    text: `In C++, pointers and references let you access and work with existing variables in different ways.
+
+    POINTERS
+    A pointer stores the memory address of another variable. See the code to the left. 
+    &fuel    ➜ gets the memory address of fuel
+    int* ptr ➜ declares a pointer
+    *ptr     ➜ accesses the value stored at that address
+
+    ⓘ think of a pointer as a spaceship navigation system storing the coordinates of a fuel tank
+
+    --------------------------
+    
+    REFERENCES
+    A reference is another name for an existing variable. 
+    int& ref = oxygen ➜ creates a reference to oxygen
+    changing ref also changes oxygen
+
+    ⓘ think of a reference as a second control panel connected to the same oxygen tank.`
   },
   {
+    //Mission Command Transmission for Task 5
     transmissionId: "MC-005",
     sender: "MISSION COMMAND",
     title: "NAVIGATION PROCEDURE",
@@ -369,11 +416,10 @@ Choose the comparison operator and the repair operator. Do not change the variab
 
     ● mars is an object containing one planets information.
         
-    *************************
-
-    POP QUIZ: Which keyword makes members public by default in C++?`,
+    *************************`,
   },
   {
+    //Mission Command Transmission for Task 6
     transmissionId: "MC-006",
     sender: "MISSION COMMAND",
     title: "FUEL SYSTEM PROCEDURE",
@@ -389,11 +435,10 @@ Choose the comparison operator and the repair operator. Do not change the variab
 
     ● >> extracts values from the stream.
     
-    *************************
-
-    POP QUIZ: From the code above, what value is stored in ENERGY?`,
+    *************************`,
   },
   {
+    //Mission Command Transmission for Task 7
     transmissionId: "MC-007",
     sender: "MISSION COMMAND",
     title: "FUSE REPLACEMENT PROCEDURE",
@@ -417,11 +462,10 @@ Choose the comparison operator and the repair operator. Do not change the variab
 
     ● size() returns the number of elements.
     
-    *************************
-
-    POP QUIZ: In the vector section above, how many planets are now stored in the vector?`,
+    *************************`,
   },
   {
+    //Mission Command Transmission for Task 8
     transmissionId: "MC-008",
     sender: "MISSION COMMAND",
     title: "LIFTOFF PROCEDURE",
@@ -435,14 +479,13 @@ Choose the comparison operator and the repair operator. Do not change the variab
 
     CATCH will handle the emergency, or failure. It handles a matching exception.
     
-    *************************
-
-    POP QUIZ: Your spaceship throws an exception when oxygen drops below 20. If oxygen is 10, which block handles the exception (TRY, CATCH, NEITHER)?`,
+    *************************`,
   },
 ];
 
 const exerciseContents = [
   {
+    //Training Module for Task 1
     instructions:
         "PRACTICE: Choose two operators: one must test whether oxygenLevel is below 50, and the other must add 25 to the existing oxygenLevel. Consider what each operator does, change only the missing operators, then select SUBMIT.",
     codeParts: [
@@ -476,12 +519,83 @@ const exerciseContents = [
       },
     ],
   },
-  null,
-  null,
-  null,
   {
+    //Training Module for Task 2
     instructions:
-        "null",
+        "PRACTICE: How many times will the loop run if the countdown was set to 10? Select an answer, then select SUBMIT.",
+    codeParts: [
+      {
+        type: "text",
+        value: `int countdown = 3;
+
+while (countdown > 0) {
+  cout << countdown << endl;
+  countdown--;        
+}
+cout << "Launch!";\n\n`,
+      },
+      {
+        type: "select",
+        id: "conditionKeyword",
+        options: ["-- select --", "10", "11", "9", "none"],
+        correct: "10",
+      },
+    ],
+  },
+  {
+    //Training Module for Task 3
+    instructions:
+        "PRACTICE: We will use the right-shift operator (>>) to determine how the laser's binary value changes. Select the correct result after shifting the bits 2 positions to the right, then select SUBMIT.",
+    codeParts: [
+      {
+        type: "text",
+        value: `The lasers binary code is 1100 (12). What is the result of laser >> 2?
+        
+A. 0011 (3)
+B. 0110 (6)
+C. 1100 (12)\n\n`,
+      },
+      {
+        type: "select",
+        id: "conditionKeyword",
+        options: ["-- select --", "A", "B", "C"],
+        correct: "A",
+      },
+    ],
+  },
+  {
+    //Training Module for Task 4
+    instructions:
+        "PRACTICE: Null",
+    codeParts: [
+      {
+        type: "text",
+        value: `//POINTERS
+int fuel = 100;
+int* ptr = &fuel;
+
+cout << *ptr; // Outputs 100
+
+//REFERENCES
+int oxygen = 80;
+int& ref = oxygen;
+
+ref = 50;
+
+cout << oxygen; // Outputs 50\n\n`,
+      },
+      {
+        type: "select",
+        id: "conditionKeyword",
+        options: ["-- select --", "ptr", "&ptr", "*ptr", "&fuel"],
+        correct: "*ptr",
+      },
+    ],
+  },
+  {
+    //Training Module for Task 5
+    instructions:
+    "PRACTICE: Structs and Classes have their differences. Remember: struct members are public by default, while class members are private by default. POP QUIZ: Which keyword makes members public by default in C++? Choose the correct keyword, then select SUBMIT.",
     codeParts: [
       {
         type: "text",
@@ -496,8 +610,9 @@ const exerciseContents = [
     ],
   },
 {
+    //Training Module for Task 6
     instructions:
-        "null",
+        "PRACTICE: Analyze the stringstream containing two numbers: 10 and 30. The program extracts these values into the variables shields and energy, in that order, using the >> operator. Determine which value is stored in energy. Remember: the first extracted value goes into shields, and the second goes into energy. Select with value is stored in ENERGY, then select SUBMIT.",
     codeParts: [
       {
         type: "text",
@@ -512,8 +627,9 @@ const exerciseContents = [
     ], 
   },
   {
+    //Training Module for Task 7
     instructions:
-        "null",
+        "PRACTICE: In the //VECTORS section below, determine how many planets are stored in the vector after the new planet is added. Count the original elements and include the newly added planet. Select the correct answer, then select SUBMIT.",
     codeParts: [
       {
         type: "text",
@@ -528,8 +644,9 @@ const exerciseContents = [
     ], 
   },
   {
+    //Training Module for Task 8
     instructions:
-        "null",
+        "PRACTICE: Your spaceship throws an exception when oxygen drops below 20. If oxygen is 10, which block handles the exception (TRY, CATCH, NEITHER)? Select the block responsible for handling that error, then select SUBMIT.",
     codeParts: [
       {
         type: "text",
@@ -547,6 +664,7 @@ const exerciseContents = [
 
 const missionContents = [
   {
+    //Mission Exercise for Task 1
     instructions:
       "MISSION OBJECTIVE: Replace the comment in the welding function with the one C++ statement that restores 25 oxygen points. Use += to add to the existing oxygenLevel value; do not use = to replace it. Run the program with EXECUTE. REMEMBER: = replaces a value, += adds to the current value, and == only compares values.",
     placeholder: "Replace the comment with the C++ statement...",
@@ -559,10 +677,181 @@ const missionContents = [
       },
     ],
   },
-  null,
-  null,
-  null,
   {
+    //Mission Exercise for Task 2
+    instructions:
+      "MISSION OBJECTIVE: Stabilize the ship's reactor by draining excess coolant until the temperature reaches a safe operating level. Create a while loop that repeatedly decreases the coolant level by 1 while it remains above the SAFE_LIMIT, then verify that the coolant stabilizes at level 4.",
+    placeholder: "Replace the comment with the C++ statement...",
+    correctAnswer: "Starting coolant at level 10\nDraining coolant...level 9\nDraining coolant...level 8\nDraining coolant...level 7\nDraining coolant...level 6\nDraining coolant...level 5\nDraining coolant...level 4\nCoolant stablized!",
+
+    codeParts: [
+      {
+        type: "text",
+        value: `#include <iostream>
+using namespace std;
+
+int main() {
+    const int SAFE_LIMIT = 4;
+    int coolantLevel = 10;
+
+    cout << "Starting coolant at level " << coolantLevel << endl;
+
+    //TODO: CREATE A WHILE LOOP THAT CHECKS coolantLevel IS GREATER THAN SAFE_LIMIT
+    while (/* (1) ADD YOUR CODE HERE */`,
+      },
+      {
+        type: "input",
+        id: "task2_line1",
+        correctAnswer: "coolantLevel > SAFE_LIMIT",
+      },
+      {
+        type: "text",
+        value: `){
+      // (2) DECREASE coolantLevel BY 1
+      `,
+      },
+      {
+        type: "input",
+        id: "task2_line2",
+        correctAnswer: "coolantLevel--;",
+      },
+      {
+        type: "text",
+        value: `
+      cout << "Draining coolant...level " << coolantLevel << endl;      
+    }
+
+    cout << "Coolant stablized!" << endl;
+      
+    return 0;
+}`,
+      },      
+    ],
+  },
+  {
+    //Mission Exercise for Task 3
+    instructions:
+      "MISSION OBJECTIVE: Repair the ship's hardware register by detecting the active error flag and enabling the communications dish alignment bit. Clear the error flag using bitwise operations, then verify that the alignment bit is successfully enabled. The required alignment needed is value 4 (00000100).",
+    placeholder: "Replace the comment with the C++ statement...",
+    correctAnswer: "Checking hardware register...\nError detected! Realigning...\nAlignment verified!\nFinal register value: 4",
+
+    codeParts: [
+      {
+        type: "text",
+        value: `
+#include <iostream>
+using namespace std;
+
+int main() {
+  const int ERROR_FLAG = 1 << 0;      // Bit 0
+  const int ALIGNMENT_MASK = 1 << 2;  // Bit 2
+
+  int registerValue = 1;              // Error flag is set
+
+  cout << "Checking hardware register..." << endl;
+
+  //TODO: USE BITWISE AND (&) TO CHECK ERROR_FLAG
+  if (/* (1) ADD YOUR CONDITION HERE*/`,
+      },
+      {
+        type: "input",
+        id: "task3_line1",
+        correctAnswer: "registerValue & ERROR_FLAG",
+      },
+      {
+        type: "text",
+        value: `) {
+    
+    cout << "Error detected! Realigning..." << endl;
+    // (2) USE BITWISE OR (|) TO ENABLE ALIGNMENT_MASK
+    `,
+      },
+      {
+        type: "input",
+        id: "task3_line2",
+        correctAnswer: "registerValue |= ALIGNMENT_MASK;",
+      },
+      {
+        type: "text",
+        value: `
+    // (3) CLEAR THE ERROR FLAG USING BITWISE AND (&) WITH THE INVERTED MASK
+    `,
+      },    
+      {
+        type: "input",
+        id: "task3_line3",
+        correctAnswer: "registerValue &= ~ERROR_FLAG;",
+      },
+      {
+        type: "text",
+        value: `
+  }
+  if (/* (4) VERIFY THE ALIGNMENT BIT IS ENABLED HERE*/`,
+      },
+      {
+        type: "input",
+        id: "task3_line4",
+        correctAnswer: "registerValue & ALIGNMENT_MASK",
+      },
+      {
+        type: "text",
+        value:`) {
+      cout << \"Alignment verified!\" << endl;
+  }
+  cout << "Final register value: " << registerValue << endl;
+
+  return 0;
+}`,
+      },
+    ],
+  },
+  {
+    //Mission Exercise for Task 4
+    instructions:
+      "MISSION OBJECTIVE: Restore the ship's power by redirecting the activeGrid pointer from the offline Main Generator to the online Emergency Battery. Use the correct memory address to reroute the pointer, then verify that the emergency power source is online.",
+      correctAnswer: "Current source: Main Generator\nNew source: Emergency Battery\nPower online: true",
+
+    codeParts: [
+      {
+        type: "text",
+        value: `#include <iostream>
+#include <string>
+using namespace std;
+
+struct PowerSource {
+  string name;
+  bool isOnline;
+};
+
+int main() {
+  PowerSource MainGenerator = {"Main Generator", false};
+  PowerSource EmergencyBattery = {"Emergency Battery", true};
+
+  PowerSource* activeGrid = &MainGenerator;
+
+  cout << "Current source: " << activeGrid->name << endl;
+
+  // (1) REROUTE activeGrid TO EmergencyBattery
+  `,
+      },
+      {
+        type: "input",
+        id: "task4_line1",
+        correctAnswer: "activeGrid = &EmergencyBattery;",
+      },     
+      {
+        type: "text",
+        value: `
+  cout << "New source: " << activeGrid->name << endl;
+  cout << "Power online: " << boolalpha << activeGrid->isOnline << endl;
+    
+  return 0;
+}`,
+      },
+    ],
+  },
+  {
+    //Mission Exercise for Task 5
     instructions:
       "MISSION OBJECTIVE: Restore the corrupted navigation coordinates. Read the fresh X, Y, and Z values, then create a new Coordinate object and assign it to currentPosition. Execute the program to verify the restored coordinates.",
       correctAnswer: "Telemetry restored!\nX: 100\nY: 200\nZ: 300",
@@ -594,6 +883,7 @@ const missionContents = [
     ],
   },
   {
+    //Mission Exercise for Task 6
     instructions:
       "MISSION OBJECTIVE: The fuel data stream is contaminated with invalid dust entries. Use stringstream to filter out the contaminated data and rebuild a clean stream containing only fuel entries separated by spaces.",
     correctAnswer: "Clean fuel stream: fuel fuel fuel fuel",
@@ -642,6 +932,7 @@ const missionContents = [
     ],
   },
   {
+    //Mission Exercise for Task 7
     instructions:
       "MISSION OBJECTIVE: Several fuses in the ship's power system have blown and need replacing. Use a vector to replace the damaged fuses at the specified indexes and restore the power system.",
       correctAnswer: "Fuse0:OK\nFuse1:OK\nFuse2:OK\nFuse3:OK\nFuse4:OK",
@@ -684,6 +975,7 @@ const missionContents = [
     ],
   },
   {
+    //Mission Exercise for Task 8
     instructions:
       "MISSION OBJECTIVE: The engine ignition sequence has encountered a critical system failure that could jeopardize the ship. Complete the try-catch structure to detect the error, safely shut down the engine, and keep the control system online.",
     correctAnswer: "Starting engine ignition...\nERROR: Engine system failure!\nEngine safely shut down.\nControl system remains online.",
@@ -1551,7 +1843,15 @@ export default function Puzzle() {
 
                 <div className="transmission__body">
                   <TutorialBody text={tutorialDisplayText} />
-
+                  
+                  {/* Allow images in the tutorial section */}
+                  {currentTutorial.image && (
+                    <img
+                      className="transmission__image"
+                      src={currentTutorial.image}
+                      alt="Task reference"
+                    />
+                  )}
                 </div>
               </div>
               )}
