@@ -22,6 +22,8 @@ function App() {
     <Auth0Provider
       domain="dev-zef0fb6elwendred.us.auth0.com"
       clientId="MrbfGZYf4pxBcuH6cJklTv2FMsNiOHVG"
+      cacheLocation="localstorage"
+      useRefreshTokens
       authorizationParams={{
           redirect_uri: window.location.origin,
           audience: import.meta.env.VITE_AUTH0_AUDIENCE,
