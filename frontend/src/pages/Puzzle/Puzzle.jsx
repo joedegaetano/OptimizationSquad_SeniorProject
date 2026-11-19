@@ -682,6 +682,12 @@ const missionContents = [
     placeholder: "Replace the comment with the C++ statement...",
     correctAnswer: "55",
 
+    hints: [
+    "Find the weldMore() function. The repair statement belongs inside its braces.",
+    "You need to increase oxygenLevel by 25 without replacing its current value.",
+    "Use the += operator. The complete statement is: oxygenLevel += 25;",
+    ],
+
     codeParts: [
       {
         type: "text",
@@ -695,6 +701,12 @@ const missionContents = [
       "MISSION OBJECTIVE: Stabilize the ship's reactor by draining excess coolant until the temperature reaches a safe operating level. Create a while loop that repeatedly decreases the coolant level by 1 while it remains above the SAFE_LIMIT, then verify that the coolant stabilizes at level 4.",
     placeholder: "Replace the comment with the C++ statement...",
     correctAnswer: "Starting coolant at level 10\nDraining coolant...level 9\nDraining coolant...level 8\nDraining coolant...level 7\nDraining coolant...level 6\nDraining coolant...level 5\nDraining coolant...level 4\nCoolant stablized!",
+
+    hints: [
+      "The coolant must keep draining while its level is above the safe limit.",
+      "Use a while loop with the condition coolantLevel > SAFE_LIMIT. Decrease the level inside the loop.",
+      "Use: (1) while (coolantLevel > SAFE_LIMIT) and (2) coolantLevel--; inside the loop."
+    ],
 
     codeParts: [
       {
@@ -746,6 +758,12 @@ int main() {
       "MISSION OBJECTIVE: Repair the ship's hardware register by detecting the active error flag and enabling the communications dish alignment bit. Clear the error flag using bitwise operations, then verify that the alignment bit is successfully enabled. The required alignment needed is value 4 (00000100).",
     placeholder: "Replace the comment with the C++ statement...",
     correctAnswer: "Checking hardware register...\nError detected! Realigning...\nAlignment verified!\nFinal register value: 4",
+
+    hints: [
+      "Use bitwise AND (&) to check whether the ERROR_FLAG bit is active.",
+      "Use bitwise OR (|) to turn on the ALIGNMENT_MASK bit. Then use bitwise AND with the inverted error mask to clear the error.",
+      "The statements are (1) registerValue & ERROR_FLAG, (2) registerValue |= ALIGNMENT_MASK;, (3) registerValue &= ~ERROR_FLAG;, and (4) registerValue & ALIGNMENT_MASK."
+    ],
 
     codeParts: [
       {
@@ -821,7 +839,13 @@ int main() {
     //Mission Exercise for Task 4
     instructions:
       "MISSION OBJECTIVE: Restore the ship's power by redirecting the activeGrid pointer from the offline Main Generator to the online Emergency Battery. Use the correct memory address to reroute the pointer, then verify that the emergency power source is online.",
-      correctAnswer: "Current source: Main Generator\nNew source: Emergency Battery\nPower online: true",
+    correctAnswer: "Current source: Main Generator\nNew source: Emergency Battery\nPower online: true",
+
+    hints: [
+    "activeGrid is a pointer. It currently stores the address of MainGenerator.",
+    "To redirect the pointer, assign it the address of EmergencyBattery using the address-of operator (&).",
+    "Use: (1) activeGrid = &EmergencyBattery;"
+    ],
 
     codeParts: [
       {
@@ -868,6 +892,12 @@ int main() {
       "MISSION OBJECTIVE: Restore the corrupted navigation coordinates. Read the fresh X, Y, and Z values, then create a new Coordinate object and assign it to currentPosition. Execute the program to verify the restored coordinates.",
       correctAnswer: "Telemetry restored!\nX: 100\nY: 200\nZ: 300",
 
+    hints: [
+      "The Coordinate struct contains three fields: x, y, and z.",
+      "Create a new Coordinate object using the freshX, freshY, and freshZ variables in that order.",
+      "Use: (1) Coordinate freshPosition = {freshX, freshY, freshZ}; Then assign it using (2) currentPosition = freshPosition;"
+    ],
+
     codeParts: [
       {
         type: "text",
@@ -899,6 +929,12 @@ int main() {
     instructions:
       "MISSION OBJECTIVE: The fuel data stream is contaminated with invalid dust entries. Use stringstream to filter out the contaminated data and rebuild a clean stream containing only fuel entries separated by spaces.",
     correctAnswer: "Clean fuel stream: fuel fuel fuel fuel",
+
+    hints: [
+      "Use the input stringstream to read one word at a time into item.",
+      "Only append an item when it equals the string \"fuel\". Use the == comparison operator.",
+      "Use (1) input >> item, (2) if (item == \"fuel\"), (3) cleanData += \" \";, and (4) cleanData += item;. Add a space before each fuel entry after the first."
+    ],
 
     codeParts: [
       {
@@ -949,6 +985,12 @@ int main() {
       "MISSION OBJECTIVE: Several fuses in the ship's power system have blown and need replacing. Use a vector to replace the damaged fuses at the specified indexes and restore the power system.",
       correctAnswer: "Fuse0:OK\nFuse1:OK\nFuse2:OK\nFuse3:OK\nFuse4:OK",
 
+    hints: [
+      "The damaged fuses are stored at indexes 1, 2, and 4. Remember that vector indexes start at 0.",
+      "Replace each damaged Fuse object with a new Fuse whose isBlown value is false.",
+      "Use (1) fuses[1] = Fuse{false}; (2) fuses[2] = Fuse{false}; and (3) fuses[4] = Fuse{false};"
+    ],
+
     codeParts: [
       {
         type: "text",
@@ -991,6 +1033,12 @@ int main() {
     instructions:
       "MISSION OBJECTIVE: The engine ignition sequence has encountered a critical system failure that could jeopardize the ship. Complete the try-catch structure to detect the error, safely shut down the engine, and keep the control system online.",
     correctAnswer: "Starting engine ignition...\nERROR: Engine system failure!\nEngine safely shut down.\nControl system remains online.",
+
+    hints: [
+      "The ignition sequence should be inside a try block because it may encounter an exception.",
+      "When systemFailure is true, throw a runtime_error. Then add a catch block that accepts a runtime_error reference named e.",
+      "Use (1) try (add this before the open curly bracket in line 8), (2) throw runtime_error(\"Engine system failure!\");, and (3) catch (const runtime_error& e) (add this before the open curly bracket in line 18)."
+    ],
 
     codeParts: [
       {
@@ -1139,6 +1187,9 @@ function MissionPanel({
   setValue,
   onSubmit,
   returnToTutorial,
+  hintsAvailable,
+  hintsShown,
+  onRevealHint,
 }) {
   if (!mission) {
     return (
@@ -1177,6 +1228,16 @@ function MissionPanel({
             EXECUTE
           </button>
 
+          {/* Show hints in sequence until all the available hints for that task have been shown */}
+          <button
+            type="button"
+            className="exercise-submit"
+            onClick={onRevealHint}
+            disabled={hintsShown >= hintsAvailable}
+          >
+            HINT ({hintsShown}/{hintsAvailable})
+          </button>
+          
           <button 
             type="button" 
             className="exercise-submit" 
@@ -1268,6 +1329,9 @@ export default function Puzzle() {
   const [missionInput, setMissionInput] = useState("");
   const [missionPassed, setMissionPassed] = useState(false);
   const [progressLoaded, setProgressLoaded] = useState(false);
+
+  const [hintsAvailable, setHintsAvailable] = useState(0);
+  const [hintsShown, setHintsShown] = useState(0);
 
   const [terminalOutput, setTerminalOutput] = useState([
     "Mission systems online...",
@@ -1401,11 +1465,34 @@ export default function Puzzle() {
     return () => window.clearTimeout(timeout);
   }, [mascotState, mascotReactionKey]);
 
+  useEffect(() => {
+    setHintsAvailable(0);
+    setHintsShown(0);
+  }, [currentTaskIndex]);
+
+
   const showMascotReaction = (reaction) => {
     setMascotState(reaction);
 
     //Force the GIF to restart, even if the same reaction happens twice
     setMascotReactionKey((previous) => previous + 1);
+  };
+
+  const handleRevealHint = () => {
+    if (hintsShown >= hintsAvailable) {
+      return;
+    }
+    
+    const nextHintIndex = hintsShown;
+    const nextHint = currentMission.hints[nextHintIndex];
+
+    setHintsShown((previous) => previous + 1);
+
+    setTerminalOutput((previous) => [
+      ...previous,
+      `---------- HINT ${nextHintIndex + 1} ----------`,
+    `[MISSION ASSISTANT] ${nextHint}`,
+    ]);
   };
 
   const handleExerciseSubmit = () => {
@@ -1566,6 +1653,10 @@ export default function Puzzle() {
       result = await response.json();
       if (!response.ok) {
         showMascotReaction("failure");
+
+        setHintsAvailable((previous) =>
+        Math.min(currentMission.hints.length, previous + 1));
+
         setTerminalOutput((previous) => [
           ...previous,
           `[ERROR] Could not run code: ${result.message || "Code execution failed"}`,
@@ -1574,6 +1665,10 @@ export default function Puzzle() {
       }
     } catch (error) {
       showMascotReaction("failure");
+
+      setHintsAvailable((previous) =>
+        Math.min(currentMission.hints.length, previous + 1));
+
       setTerminalOutput((previous) => [
         ...previous,
         `[ERROR] Could not run code: ${error.message}`,
@@ -1635,6 +1730,10 @@ export default function Puzzle() {
     } else {
       setVideoState("failure");
       showMascotReaction("failure");
+
+      setHintsAvailable((previous) =>
+        Math.min(currentMission.hints.length, previous + 1));
+
       recordTaskAttempt(currentTaskIndex, {
         status: "failed",
         score: 0,
@@ -1758,6 +1857,9 @@ export default function Puzzle() {
                     setValue={setMissionInput}
                     onSubmit={handleMissionSubmit}
                     returnToTutorial={returnToTutorial}
+                    hintsAvailable={hintsAvailable}
+                    hintsShown={hintsShown}
+                    onRevealHint={handleRevealHint}
                   />
               ) : (
                 <div className="exercise-complete">
