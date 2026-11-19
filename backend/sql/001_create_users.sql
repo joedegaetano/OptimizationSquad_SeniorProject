@@ -4,35 +4,38 @@ BEGIN;
 
 CREATE TABLE IF NOT EXISTS "USER_PROFILE" (
     "UID" TEXT PRIMARY KEY,
+    "USERNAME" TEXT NOT NULL,
     points INTEGER NOT NULL DEFAULT 0,
     "avatarID" INTEGER NOT NULL DEFAULT 1
 );
 
-DO $$
-BEGIN
-    IF EXISTS (
-        SELECT 1
-        FROM information_schema.columns
-        WHERE table_schema = 'public'
-          AND table_name = 'USER_PROFILE'
-          AND column_name = 'USERNAME'
-    ) THEN
-        EXECUTE $migration$
-            UPDATE "USER_PROFILE"
-            SET "UID" = "USERNAME"
-            WHERE "USERNAME" IS NOT NULL
-              AND "USERNAME" <> ''
-              AND "UID" <> "USERNAME"
-              AND NOT EXISTS (
-                  SELECT 1
-                  FROM "USER_PROFILE" existing
-                  WHERE existing."UID" = "USER_PROFILE"."USERNAME"
-              )
-        $migration$;
+-- DO $$
+-- BEGIN
+--     IF EXISTS (
+--         SELECT 1
+--         FROM information_schema.columns
+--         WHERE table_schema = 'public'
+--           AND table_name = 'USER_PROFILE'
+--           AND column_name = 'USERNAME'
+--     ) THEN
+--         EXECUTE $migration$
+--             UPDATE "USER_PROFILE"
+--             SET "UID" = "USERNAME"
+--             WHERE "USERNAME" IS NOT NULL
+--               AND "USERNAME" <> ''
+--               AND "UID" <> "USERNAME"
+--               AND NOT EXISTS (
+--                   SELECT 1
+--                   FROM "USER_PROFILE" existing
+--                   WHERE existing."UID" = "USER_PROFILE"."USERNAME"
+--               )
+--         $migration$;
 
-        EXECUTE 'ALTER TABLE "USER_PROFILE" DROP COLUMN "USERNAME"';
-    END IF;
-END $$;
+--         EXECUTE 'ALTER TABLE "USER_PROFILE" DROP COLUMN "USERNAME"';
+--     END IF;
+-- END $$;
+
+ALTER TABLE "USER_PROFILE" ADD COLUMN IF NOT EXISTS "USERNAME" TEXT;
 
 CREATE TABLE IF NOT EXISTS "USER_PROGRESS" (
     "UID" TEXT NOT NULL REFERENCES "USER_PROFILE" ("UID") ON DELETE CASCADE,
