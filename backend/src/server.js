@@ -4,6 +4,7 @@ const dotenv = require('dotenv');
 const rateLimit = require('express-rate-limit');
 const { createRemoteJWKSet, jwtVerify } = require('jose');
 const {runCpp} = require('./codeRunner');
+const { MISSION_ANSWERS } = require('./missions');
 
 dotenv.config();
 
@@ -139,9 +140,6 @@ function progressPayload(body = {}) {
 
   if (Number.isInteger(body.currentTaskIndex) && body.currentTaskIndex >= 0) {
     payload.currentTaskIndex = body.currentTaskIndex;
-  }
-  if (Number.isInteger(body.completedTaskIndex) && body.completedTaskIndex >= 0) {
-    payload.completedTaskIndex = body.completedTaskIndex;
   }
   if (Array.isArray(body.completedTutorials)) {
     payload.completedTutorials = body.completedTutorials.filter(
@@ -497,6 +495,56 @@ app.post('/api/run', requireAuth0Token, async (req, res) => {
   try {
     const result = await runCpp(source);
     return res.json(result);
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+app.post('/api/progress/:courseId/tasks/:taskIndex/submit', requireAuth0Token, async (req, res) => {
+  const { courseId } = req.params;
+  const uid = auth0Subject(req);
+  const taskIndex = Number(req.params.taskIndex);
+  const source = req.body?.source;
+
+  if (!validCourseId(courseId) || !uid || MISSION_ANSWERS[taskIndex] === undefined || typeof source !== 'string') {
+    return res.status(400).json({ status: 'error', message: 'Invalid submission' });
+  }
+
+  try {
+    const current = await pool.query(
+      `SELECT "COMPLETED_TASK_INDEX" FROM "USER_PROGRESS" WHERE "UID" = $1 AND "COURSE_ID" = $2`,
+      [uid, courseId],
+    );
+    let completedTaskIndex = current.rows[0]?.COMPLETED_TASK_INDEX ?? 0;
+
+    if (taskIndex > completedTaskIndex) {
+      return res.status(403).json({ status: 'error', message: 'Task is locked' });
+    }
+
+    const result = await runCpp(source);
+    const output = (result.output || '').replace(/\r/g, '').trim();
+    const passed = result.success && output === MISSION_ANSWERS[taskIndex];
+
+    await pool.query(
+      `INSERT INTO "USER_TASK_PROGRESS" ("UID", "COURSE_ID", "TASK_INDEX", "STATUS", "SCORE", "ANSWERS")
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
+      [uid, courseId, taskIndex, passed ? 'completed' : 'failed', passed ? 1 : 0, JSON.stringify({ source, errorCode: result.errorCode, exitCode: result.exitCode, output })],
+    );
+
+    if (passed) {
+      const updated = await pool.query(
+        `INSERT INTO "USER_PROGRESS" ("UID", "COURSE_ID", "COMPLETED_TASK_INDEX")
+         VALUES ($1, $2, $3)
+         ON CONFLICT ("UID", "COURSE_ID") DO UPDATE SET
+           "COMPLETED_TASK_INDEX" = GREATEST("USER_PROGRESS"."COMPLETED_TASK_INDEX", $3),
+           "UPDATED_AT" = NOW()
+         RETURNING "COMPLETED_TASK_INDEX"`,
+        [uid, courseId, taskIndex + 1],
+      );
+      completedTaskIndex = updated.rows[0].COMPLETED_TASK_INDEX;
+    }
+
+    return res.json({ ...result, passed, completedTaskIndex });
   } catch (error) {
     return res.status(500).json({ status: 'error', message: error.message });
   }

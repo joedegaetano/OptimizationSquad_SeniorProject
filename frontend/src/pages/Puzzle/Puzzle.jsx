@@ -1581,28 +1581,9 @@ export default function Puzzle() {
       return;
     }
 
-    // Progression Tracking through storing on local so refresh and backing out does not remove history
-    const newCompletedIndex = Math.max(
-      completedTaskIndex,
-      nextTask,
-    );
-
-    setCompletedTaskIndex(newCompletedIndex);
-
-    localStorage.setItem(
-      "completedTaskIndex",
-      String(newCompletedIndex),
-    );
-
+    // Completion is decided by the backend; this only moves to the next task.
     setCurrentTaskIndex(nextTask);
-    saveCurrentProgress({
-      currentTaskIndex: nextTask,
-      completedTaskIndex: newCompletedIndex,
-    });
-    recordTaskAttempt(currentTaskIndex, {
-      status: "completed",
-      score: 1,
-    });
+    saveCurrentProgress({ currentTaskIndex: nextTask });
   };
 
   if (showIntroScene) {
@@ -1642,7 +1623,7 @@ export default function Puzzle() {
 
     let result;
     try {
-      const response = await fetch(`${API_URL}/api/run`, {
+      const response = await fetch(`${API_URL}/api/progress/${COURSE_ID}/tasks/${currentTaskIndex}/submit`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1683,7 +1664,7 @@ export default function Puzzle() {
       ...(result.errorCode ? [`[${result.errorCode}] exit code ${result.exitCode}`] : []),
     ]);
 
-    const isCorrect = result.success && output === currentMission.correctAnswer;
+    const isCorrect = result.passed;
 
     if (isCorrect) {
       setMissionPassed(true);
@@ -1704,29 +1685,17 @@ export default function Puzzle() {
         JSON.stringify(updatedTutorials)
       );
       saveCurrentProgress({ completedTutorials: updatedTutorials });
-      recordTaskAttempt(currentTaskIndex, {
-        status: "completed",
-        score: 1,
-        answers: { source: missionInput },
-      });
 
-      // const newCompletedIndex = Math.max(
-      //   completedTaskIndex,
-      //   currentTaskIndex + 1
-      // );
-      
-      // setCompletedTaskIndex(newCompletedIndex);
-      
-      // localStorage.setItem(
-      //   "completedTaskIndex",
-      //   String(newCompletedIndex)
-      // );
+      setCompletedTaskIndex(result.completedTaskIndex);
+      localStorage.setItem("completedTaskIndex", String(result.completedTaskIndex));
 
       setTerminalOutput((previous) => [
         ...previous,
         "> mission command executed",
         "[SUCCESS] Mission objective completed."
       ]);
+
+      window.setTimeout(handleCompleteTask, 3000); // Move onto next task after 3 seconds of successful completion
     } else {
       setVideoState("failure");
       showMascotReaction("failure");
@@ -1734,11 +1703,6 @@ export default function Puzzle() {
       setHintsAvailable((previous) =>
         Math.min(currentMission.hints.length, previous + 1));
 
-      recordTaskAttempt(currentTaskIndex, {
-        status: "failed",
-        score: 0,
-        answers: { source: missionInput },
-      });
       setTerminalOutput((previous) => [
         ...previous,
         "> mission command executed",
