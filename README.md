@@ -53,6 +53,7 @@ Rate limiting is enabled for `/api/*` routes and can be configured with `RATE_LI
 
 ```bash
 cd frontend
+cp .env.example .env
 npm install
 npm install @auth0/auth0-react@2.x
 npm run dev
