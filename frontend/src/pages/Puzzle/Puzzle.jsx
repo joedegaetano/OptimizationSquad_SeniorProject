@@ -581,7 +581,7 @@ C. 1100 (12)\n\n`,
   {
     //Training Module for Task 4
     instructions:
-        "PRACTICE: Null",
+        "PRACTICE: Your spaceship has fuel = 75. A pointer named ptr points to fuel. Which expression accesses the fuel value? Select a choice, then select SUBMIT.",
     codeParts: [
       {
         type: "text",
@@ -1726,7 +1726,7 @@ export default function Puzzle() {
         "[SUCCESS] Mission objective completed."
       ]);
 
-      window.setTimeout(handleCompleteTask, 3000); // Move onto next task after 3 seconds of successful completion
+      window.setTimeout(handleCompleteTask, 5000); // Move onto next task after 3 seconds of successful completion
     } else {
       setVideoState("failure");
       showMascotReaction("failure");
@@ -1824,6 +1824,7 @@ export default function Puzzle() {
           </div>
         </div>
 
+        {/* This is the dev function to have a button that pushes through all tasks
         <button
             type="button"
             onClick={handleCompleteTask}
@@ -1833,6 +1834,7 @@ export default function Puzzle() {
               ? "Final Task"
               : "Complete Task"}
         </button>
+        */}
 
         <section className="puzzle-body">
           <div className="puzzle-left">
@@ -1870,13 +1872,13 @@ export default function Puzzle() {
                     onRevealHint={handleRevealHint}
                   />
               ) : (
-                <div className="exercise-complete">
-                  <div className="exercise-complete__title">
+                <div className="exercise-locked">
+                  <div className="exercise-locked__icon">◇</div>
+                  <div className="exercise-locked__title">
                     MISSION COMPLETE
                   </div>
-                  <div className="exercise-complete__text">
-                    Hull breach repaired successfully
-                    Proceed to the next task.
+                  <div className="exercise-locked__text">
+                    Preparing the next task...
                   </div>
                 </div>
               )}
