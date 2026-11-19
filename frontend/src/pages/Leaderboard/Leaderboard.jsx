@@ -82,7 +82,7 @@ export default function Leaderboard() {
                             <tr>
                                 <th scope="col">Rank</th>
                                 <th scope="col">User</th>
-                                <th scope="col">Points</th>
+                                <th scope="col">Score</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -99,7 +99,7 @@ export default function Leaderboard() {
                                             <span className="leaderboard-uid">{entry.username}</span>
                                         </div>
                                     </td>
-                                    <td className="leaderboard-points">{entry.points} POINTS</td>
+                                    <td className="leaderboard-points">{entry.score}</td>
                                 </tr>
                             ))}
                         </tbody>

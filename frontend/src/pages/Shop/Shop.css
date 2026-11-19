@@ -165,11 +165,6 @@
     transform: scale(1.03);
 }
 
-/* Active item can't be clicked again */
-.shop-button-active {
-    cursor: default;
-}
-
 /* Can't afford this item yet */
 .shop-button-locked {
     cursor: not-allowed;

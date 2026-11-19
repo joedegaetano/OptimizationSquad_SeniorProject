@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const { createRemoteJWKSet, jwtVerify } = require('jose');
 const {runCpp} = require('./codeRunner');
 const { MISSION_ANSWERS } = require('./missions');
+const { SHOP_ITEMS } = require('./shopItems');
 
 dotenv.config();
 
@@ -313,13 +314,13 @@ app.get('/api/leaderboard', requireAuth0Token, async (req, res) => {
   try {
     const result = await pool.query(
       `SELECT
-         ROW_NUMBER() OVER (ORDER BY points DESC, "UID") AS rank,
+         ROW_NUMBER() OVER (ORDER BY score DESC, "UID") AS rank,
          "UID" AS "uid",
          "USERNAME" AS "username",
-         points,
+         score,
          "avatarID"
        FROM "USER_PROFILE"
-       ORDER BY points DESC, "UID"
+       ORDER BY score DESC, "UID"
        LIMIT $1`,
       [limit],
     );
@@ -345,7 +346,7 @@ app.delete('/api/progress', requireAuth0Token, async (req, res) => {
   try {
     await client.query('BEGIN');
     await client.query('DELETE FROM "USER_TASK_PROGRESS" WHERE "UID" = $1', [uid]);
-    await client.query('UPDATE "USER_PROFILE" SET points = 0 WHERE "UID" = $1', [uid]);
+    await client.query('UPDATE "USER_PROFILE" SET points = 0, score = 0 WHERE "UID" = $1', [uid]);
     await client.query(
       `INSERT INTO "USER_PROGRESS"
          ("UID", "COURSE_ID", "CURRENT_TASK_INDEX", "COMPLETED_TASK_INDEX",
@@ -545,7 +546,7 @@ app.post('/api/progress/:courseId/tasks/:taskIndex/submit', requireAuth0Token, a
       );
       if(updated.rowCount > 0 ){
         completedTaskIndex = updated.rows[0].COMPLETED_TASK_INDEX;
-        const profile = await pool.query(`UPDATE "USER_PROFILE" SET points = points + 100 WHERE "UID" = $1
+        const profile = await pool.query(`UPDATE "USER_PROFILE" SET points = points + 100, score = score + 100 WHERE "UID" = $1
           RETURNING points`,
           [uid]
         );
@@ -556,6 +557,98 @@ app.post('/api/progress/:courseId/tasks/:taskIndex/submit', requireAuth0Token, a
     return res.json({ ...result, passed, completedTaskIndex, points });
   } catch (error) {
     return res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+app.get('/api/shop', requireAuth0Token, async (req, res) => {
+  const uid = auth0Subject(req);
+  try{
+    const items = await pool.query(
+      'SELECT "ITEM_ID", "ACTIVE" FROM "USER_SHOP_ITEM" WHERE "UID" = $1', 
+      [uid]
+    )
+    const active = { backgrounds: null, mascot: null};
+    for(const row of items.rows){
+      if(row.ACTIVE){
+        active[SHOP_ITEMS[row.ITEM_ID]?.section] = row.ITEM_ID;
+      }
+    }
+    return res.json({owned: items.rows.map((row) => row.ITEM_ID), active});
+  }catch{
+    return res.status(500).json({status: 'error', message: 'Unable to load shop'});
+  }
+});
+
+app.post('/api/shop/:itemId/buy', requireAuth0Token, async(req, res) =>{
+  const uid = auth0Subject(req);
+  const item = SHOP_ITEMS[req.params.itemId];
+  if(!item) return res.status(404).json({status: `error`, message: "Invalid item"});
+
+  const client = await pool.connect();
+  try{
+    await client.query(`BEGIN`);
+    const added = await client.query(
+      'INSERT INTO "USER_SHOP_ITEM" ("UID", "ITEM_ID") VALUES ($1, $2) ON CONFLICT DO NOTHING',
+      [uid, req.params.itemId]
+    );
+
+    if(added.rowCount == 0){
+      await client.query("ROLLBACK");
+      return res.status(409).json({status: `error`, message: `Item already owned`});
+    }
+
+    const paid = await client.query(
+      `UPDATE "USER_PROFILE" SET points = points - $2 WHERE "UID" = $1 AND points >= $2 RETURNING points`,
+      [uid, item.price] 
+    );
+    
+    if(paid.rowCount == 0){
+      await client.query("ROLLBACK");
+      return res.status(400).json({status: `error`, message: `Not enough points`});
+    }
+
+    await client.query("COMMIT");
+    return res.json({ points: paid.rows[0].points });
+  }
+  catch{
+    await client.query("ROLLBACK");
+    return res.status(500).json({status:`error`, message: `Error buying item`})
+  } finally {
+    client.release();
+  }
+});
+
+app.post('/api/shop/:itemId/select', requireAuth0Token, async (req, res) => {
+  const uid = auth0Subject(req);
+  const item = SHOP_ITEMS[req.params.itemId];
+  if(!item) return res.status(404).json({status: `error`, message: "Invalid item"});
+
+  const sectionIds = Object.keys(SHOP_ITEMS).filter((id) => SHOP_ITEMS[id].section === item.section);
+  try{
+    const result = await pool.query(`
+      UPDATE "USER_SHOP_ITEM" SET "ACTIVE" = ("ITEM_ID" = $2)
+      WHERE "UID" = $1 AND "ITEM_ID" = ANY($3)
+      AND EXISTS (SELECT 1 FROM "USER_SHOP_ITEM" WHERE "UID" = $1 AND "ITEM_ID" = $2)`,
+      [uid, req.params.itemId, sectionIds]
+    );
+    if(result.rowCount == 0) return res.status(403).json({status: `error`, message: `Item not owned`});
+    return res.json({ status: 'selected'});
+  } catch{
+    return res.status(500).json({ status: `error`, message: `Unable to select item`});
+  }
+
+});
+
+app.post('/api/shop/:itemId/deselect', requireAuth0Token, async (req, res) => {
+  const uid = auth0Subject(req);
+  try{
+    await pool.query(
+      'UPDATE "USER_SHOP_ITEM" SET "ACTIVE" = FALSE WHERE "UID" = $1 AND "ITEM_ID" = $2',
+      [uid, req.params.itemId]
+    );
+    return res.json({ status: 'deselected'});
+  } catch{
+    return res.status(500).json({ status: `error`, message: `Unable to deselect item`});
   }
 });
 

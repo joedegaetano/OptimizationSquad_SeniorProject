@@ -69,10 +69,19 @@ export function UserProfileProvider({ children }) {
                     );
                 }
 
+                // Equipped shop items; the game still works without them if this fails.
+                const shop = await fetch(
+                    `${import.meta.env.VITE_API_URL || "http://localhost:4000"}/api/shop`,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                )
+                    .then((shopResponse) => (shopResponse.ok ? shopResponse.json() : {}))
+                    .catch(() => ({}));
+
                 if (!cancelled) {
                     setProfile({
                         ...body.profile,
                         avatarID: body.profile?.avatarID ?? 1,
+                        equipped: shop.active ?? {},
                     });
 
                     setProfileError("");
@@ -138,7 +147,7 @@ export function UserProfileProvider({ children }) {
             avatarID: body.profile?.avatarID ?? 1,
         };
 
-        setProfile(nextProfile);
+        setProfile((previous) => ({ ...previous, ...nextProfile }));
 
         return nextProfile;
 

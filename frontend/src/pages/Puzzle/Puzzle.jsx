@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import Editor, { loader } from "@monaco-editor/react";
 import { applyVolume } from "../../services/volume.js";
+import { MASCOT_COSTUMES } from "../../services/cosmetics.js";
 import * as monaco from "monaco-editor";
 
 import mascotRobot from "../../assets/mascot_default_animation.gif";
@@ -1315,7 +1316,8 @@ export default function Puzzle() {
     saveProgress,
     recordAttempt,
   } = useProgress();
-  const { setProfile } = useUserProfile();
+  const { profile, setProfile } = useUserProfile();
+  const mascotCostume = MASCOT_COSTUMES[profile?.equipped?.mascot];
 
   const [currentTaskIndex, setCurrentTaskIndex] = useState(0);
   const [completedTaskIndex, setCompletedTaskIndex] = useState(() => {
@@ -1887,20 +1889,25 @@ export default function Puzzle() {
                   className="mascot-panel"
                   aria-label="Coding assistant mascot"
               >
-                <img
-                    key={`${mascotState}-${mascotReactionKey}`}
-                    className="mascot-image"
-                    src={
-                      mascotState === "success" ? mascotSuccess :
-                      mascotState === "failure" ? mascotFail :
-                      mascotRobot
-                    }
-                    alt={
-                      mascotState === "success" ? "Robot happy" :
-                      mascotState === "failure" ? "Robot disappointed" :
-                      "Cute robot coding assistant"
-                    }
-                />
+                <div className="mascot-figure">
+                  <img
+                      key={`${mascotState}-${mascotReactionKey}`}
+                      className="mascot-image"
+                      src={
+                        mascotState === "success" ? mascotSuccess :
+                        mascotState === "failure" ? mascotFail :
+                        mascotRobot
+                      }
+                      alt={
+                        mascotState === "success" ? "Robot happy" :
+                        mascotState === "failure" ? "Robot disappointed" :
+                        "Cute robot coding assistant"
+                      }
+                  />
+                  {mascotCostume && (
+                    <img className="mascot-costume" src={mascotCostume} alt="" />
+                  )}
+                </div>
               </div>
             </div>
           </div>

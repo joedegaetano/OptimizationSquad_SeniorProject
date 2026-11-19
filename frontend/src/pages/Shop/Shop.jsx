@@ -1,7 +1,10 @@
 import './Shop.css'
 import { useNavigate } from "react-router-dom";
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAuth0 } from "@auth0/auth0-react";
 import TopRightControls from '../../components/TopRightControls.jsx';
+import { useUserProfile } from "../../context/UserProfileContext.js";
+import { backgroundStyle } from "../../services/cosmetics.js";
 import backBtn from "../../assets/button_back.png";
 import buyBtn from "../../assets/button_buy.png";
 import selectBtn from "../../assets/button_select.png";
@@ -56,6 +59,8 @@ const shopSections = [
   },
 ];
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const STATUS_LABELS = {
   buy: "Buy",
   select: "Select",
@@ -65,8 +70,9 @@ const STATUS_LABELS = {
 export default function Shop() {
     const navigate = useNavigate();
 
-    // TODO: replace this local state with data from backend.
-    const [points, setPoints] = useState(500);
+    const { getAccessTokenSilently, isAuthenticated } = useAuth0();
+    const { profile, setProfile } = useUserProfile();
+    const points = profile?.points ?? 0;
     const [ownedIds, setOwnedIds] = useState([]);
     const [activeIds, setActiveIds] = useState({
         backgrounds: null,
@@ -74,33 +80,72 @@ export default function Shop() {
     });
     const [message, setMessage] = useState("");
 
+    async function shopRequest(path, method = "GET") {
+        const response = await fetch(`${API_URL}/api/shop${path}`, {
+            method,
+            headers: { Authorization: `Bearer ${await getAccessTokenSilently()}` },
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(body.message || "Shop request failed");
+        }
+        return body;
+    }
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            return;
+        }
+        shopRequest("")
+            .then((body) => {
+                setOwnedIds(body.owned);
+                setActiveIds((prev) => ({ ...prev, ...body.active }));
+            })
+            .catch((error) => setMessage(error.message));
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAuthenticated]);
+
     function getStatus(sectionId, item) {
         if (activeIds[sectionId] === item.id) return "active";
         if (ownedIds.includes(item.id)) return "select";
         return "buy";
     }
 
-    function handleItemClick(sectionId, item) {
+    async function handleItemClick(sectionId, item) {
         const status = getStatus(sectionId, item);
         setMessage("");
 
-        if (status === "active") return;
+        try {
+            if (status === "active") {
+                await shopRequest(`/${item.id}/deselect`, "POST");
+                setActiveIds((prev) => ({ ...prev, [sectionId]: null }));
+                setProfile((prev) => ({
+                    ...prev,
+                    equipped: { ...prev?.equipped, [sectionId]: null },
+                }));
+                return;
+            }
 
-        if (status === "select") {
-            setActiveIds((prev) => ({ ...prev, [sectionId]: item.id }));
-            return;
-        }
+            if (status === "select") {
+                await shopRequest(`/${item.id}/select`, "POST");
+                setActiveIds((prev) => ({ ...prev, [sectionId]: item.id }));
+                setProfile((prev) => ({
+                    ...prev,
+                    equipped: { ...prev?.equipped, [sectionId]: item.id },
+                }));
+                return;
+            }
 
-        if (points < item.price) {
-            setMessage(`Not enough points for ${item.name}.`);
-            return;
+            const body = await shopRequest(`/${item.id}/buy`, "POST");
+            setOwnedIds((prev) => [...prev, item.id]);
+            setProfile((prev) => ({ ...prev, points: body.points }));
+        } catch (error) {
+            setMessage(error.message);
         }
-        setPoints((prev) => prev - item.price);
-        setOwnedIds((prev) => [...prev, item.id]);
     }
 
     return (
-        <main className="shop-page">
+        <main className="shop-page" style={backgroundStyle(activeIds.backgrounds)}>
             <div className="page-top-controls">
                 <TopRightControls onNavigate={navigate} />
             </div>
@@ -147,7 +192,7 @@ export default function Shop() {
                                     <button
                                         type="button"
                                         className={`shop-button shop-button-${status}${cantAfford ? " shop-button-locked" : ""}`}
-                                        aria-disabled={status === "active" || cantAfford}
+                                        aria-disabled={cantAfford}
                                         onClick={() => handleItemClick(section.id, item)}
                                     >
                                         <img

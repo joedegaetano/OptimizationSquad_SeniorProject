@@ -8,6 +8,8 @@ import shopBtn from "../../assets/button_shop.png";
 import startBtn from "../../assets/button_start.png";
 import LoginModal from '../../components/LoginModal';
 import TopRightControls from '../../components/TopRightControls.jsx';
+import { useUserProfile } from '../../context/UserProfileContext.js';
+import { backgroundStyle } from '../../services/cosmetics.js';
 
 const menuItems = [
   { image: startBtn, route: "/Puzzle", alt: "Start Operation to Mars" },
@@ -21,6 +23,7 @@ const bypassAuth =
 export default function Menu() {
     const navigate = useNavigate();
     const { error: authError, isAuthenticated, isLoading, loginWithRedirect } = useAuth0();
+    const { profile } = useUserProfile();
     const [loginOpen, setLoginOpen] = useState(false);
     const [loginError, setLoginError] = useState("");
     const [loginPending, setLoginPending] = useState(false);
@@ -55,7 +58,7 @@ export default function Menu() {
     }
 
     return (
-        <main className="menu-page">
+        <main className="menu-page" style={backgroundStyle(profile?.equipped?.backgrounds)}>
             <div className={hasAccess ? "page-top-controls" : "account"}>
                 {hasAccess ? (
                     <>
