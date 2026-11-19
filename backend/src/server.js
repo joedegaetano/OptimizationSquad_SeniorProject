@@ -317,6 +317,7 @@ app.get('/api/leaderboard', requireAuth0Token, async (req, res) => {
       `SELECT
          ROW_NUMBER() OVER (ORDER BY points DESC, "UID") AS rank,
          "UID" AS "uid",
+         "USERNAME" AS "username",
          points,
          "avatarID"
        FROM "USER_PROFILE"
