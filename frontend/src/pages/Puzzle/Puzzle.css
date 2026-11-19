@@ -181,8 +181,8 @@
 
 .tracker__rail {
   --progress-scale: 0;
-  --dot-size: 16px;
-  --rail-height: 2px;
+  --dot-size: 30px;
+  --rail-height: 5px;
 
   position: relative;
 
@@ -1159,6 +1159,16 @@
   text-align: right;
 }
 
+.transmission__image {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  max-height: 220px;
+  object-fit: contain;
+  margin: 20px auto;
+  border-radius: 8px;
+}
 
 /* =========================================================
    RESPONSIVE
