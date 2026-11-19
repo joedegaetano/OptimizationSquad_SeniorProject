@@ -36,7 +36,7 @@ export default function TopRightControls({ onNavigate }) {
 
     return (
         <div className="top-right-controls">
-            <div className="top-right-controls__credits" aria-label="points">
+            <div className="top-right-controls__credits" aria-label="points" onClick={()=> navigateTo("/Shop")} style={{cursor: "pointer"}}>
                 <img src={pointGem} alt="Point Gem" width="50" height="50" />
                 <span>{profile?.points ?? 0} POINTS</span>
             </div>
