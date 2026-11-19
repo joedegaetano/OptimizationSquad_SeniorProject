@@ -656,6 +656,7 @@
 
 .output-panel {
   position: relative;
+  text-align: left;
 
   flex: 4;
 
@@ -805,6 +806,23 @@
   display: flex;
   height: 100%;
   max-width: 100%;
+}
+
+/* Bobs up and down while the assistant has an unread tip. */
+.mascot-figure--talking {
+  cursor: pointer;
+  animation: mascot-bob 0.7s ease-in-out infinite;
+}
+
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-figure--talking {
+    animation: none;
+  }
 }
 
 .mascot-costume {
@@ -995,6 +1013,21 @@
   justify-content: center;
 
   padding: 40px;
+}
+
+/* Mute button in the top-right corner of the mission scene */
+.mute-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  padding: 4px 8px;
+  border: 1px solid #1f2633;
+  border-radius: 6px;
+  background: rgba(11, 15, 20, 0.75);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .mission-video {

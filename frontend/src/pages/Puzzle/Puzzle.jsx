@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import Editor, { loader } from "@monaco-editor/react";
-import { applyVolume } from "../../services/volume.js";
+import { applyVolume, getMuted, setMuted as saveMuted } from "../../services/volume.js";
 import { MASCOT_COSTUMES } from "../../services/cosmetics.js";
 import * as monaco from "monaco-editor";
 
@@ -1348,6 +1348,14 @@ export default function Puzzle() {
 
   const [hintsAvailable, setHintsAvailable] = useState(0);
   const [hintsShown, setHintsShown] = useState(0);
+  // The assistant's explanation of the most recent failed run; cleared on a new run or task.
+  const [assistantMessage, setAssistantMessage] = useState("");
+  const [muted, setMuted] = useState(getMuted);
+
+  const toggleMuted = () => {
+    setMuted(!muted);
+    saveMuted(!muted);
+  };
 
   const [terminalOutput, setTerminalOutput] = useState([
     "Mission systems online...",
@@ -1483,6 +1491,7 @@ export default function Puzzle() {
 
   useEffect(() => {
     setHintsAvailable(0);
+    setAssistantMessage("");
     setHintsShown(0);
   }, [currentTaskIndex]);
 
@@ -1620,6 +1629,7 @@ export default function Puzzle() {
       >
         <video
           ref={applyVolume}
+          muted={muted}
           className="intro-video"
           autoPlay 
           playsInline
@@ -1636,6 +1646,7 @@ export default function Puzzle() {
       return;
     }
 
+    setAssistantMessage("");
     setTerminalOutput((previous) => [...previous, "> compiling and running..."]);
 
     let result;
@@ -1723,6 +1734,8 @@ export default function Puzzle() {
       setHintsAvailable((previous) =>
         Math.min(currentMission.hints.length, previous + 1));
 
+      setAssistantMessage(result.assistantInput ?? "");
+
       setTerminalOutput((previous) => [
         ...previous,
         "> mission command executed",
@@ -1730,6 +1743,17 @@ export default function Puzzle() {
       ]);
     }
   }
+
+  const showAssistantMessage = () => {
+    if (!assistantMessage) {
+      return;
+    }
+    setTerminalOutput((previous) => [
+      ...previous,
+      ...`[ASSISTANT] ${assistantMessage}`.split("\n").filter(Boolean),
+    ]);
+    setAssistantMessage("");
+  };
 
   const returnToTutorial = () => {
     setShowMissionScene(false);
@@ -1889,7 +1913,21 @@ export default function Puzzle() {
                   className="mascot-panel"
                   aria-label="Coding assistant mascot"
               >
-                <div className="mascot-figure">
+                <div
+                    className={`mascot-figure${assistantMessage ? " mascot-figure--talking" : ""}`}
+                    {...(assistantMessage && {
+                      role: "button",
+                      tabIndex: 0,
+                      title: "The assistant has a tip for you",
+                      onClick: showAssistantMessage,
+                      onKeyDown: (event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          showAssistantMessage();
+                        }
+                      },
+                    })}
+                >
                   <img
                       key={`${mascotState}-${mascotReactionKey}`}
                       className="mascot-image"
@@ -1944,6 +1982,7 @@ export default function Puzzle() {
                 <video
                   key={`${currentTaskIndex}-${videoState}`}
                   ref={applyVolume}
+                  muted={muted}
                   className='mission-video'
                   autoPlay
                   loop
@@ -1955,10 +1994,22 @@ export default function Puzzle() {
                 <audio
                   key={currentTaskIndex}
                   ref={applyVolume}
+                  muted={muted}
                   autoPlay
                   loop
                   src={currentTaskMusic}
                 />
+
+                <button
+                  type="button"
+                  className="mute-toggle"
+                  onClick={toggleMuted}
+                  aria-pressed={muted}
+                  aria-label={muted ? "Unmute sound" : "Mute sound"}
+                  title={muted ? "Unmute" : "Mute"}
+                >
+                  {muted ? "🔇" : "🔊"}
+                </button>
                 </>
               ) : (
                 <div className="transmission">
