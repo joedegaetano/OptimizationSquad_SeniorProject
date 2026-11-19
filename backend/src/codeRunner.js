@@ -87,7 +87,7 @@ async function runCpp(source){
                 NetworkMode: "none",
                 Memory: 2 * 1024 ** 3,
                 MemorySwap: 2 * 1024 ** 3,
-                NanoCpus: 1e8,
+                NanoCpus: 5e8, // half a CPU core per run
                 PidsLimit: 64,
                 ReadonlyRootfs: true,
                 CapDrop: ["ALL"],
