@@ -530,7 +530,8 @@ app.post('/api/progress/:courseId/tasks/:taskIndex/submit', requireAuth0Token, a
        VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
       [uid, courseId, taskIndex, passed ? 'completed' : 'failed', passed ? 1 : 0, JSON.stringify({ source, errorCode: result.errorCode, exitCode: result.exitCode, output })],
     );
-
+    
+    let points;
     if (passed) {
       const updated = await pool.query(
         `INSERT INTO "USER_PROGRESS" ("UID", "COURSE_ID", "COMPLETED_TASK_INDEX")
@@ -538,13 +539,21 @@ app.post('/api/progress/:courseId/tasks/:taskIndex/submit', requireAuth0Token, a
          ON CONFLICT ("UID", "COURSE_ID") DO UPDATE SET
            "COMPLETED_TASK_INDEX" = GREATEST("USER_PROGRESS"."COMPLETED_TASK_INDEX", $3),
            "UPDATED_AT" = NOW()
+         WHERE "USER_PROGRESS"."COMPLETED_TASK_INDEX" < $3
          RETURNING "COMPLETED_TASK_INDEX"`,
         [uid, courseId, taskIndex + 1],
       );
-      completedTaskIndex = updated.rows[0].COMPLETED_TASK_INDEX;
+      if(updated.rowCount > 0 ){
+        completedTaskIndex = updated.rows[0].COMPLETED_TASK_INDEX;
+        const profile = await pool.query(`UPDATE "USER_PROFILE" SET points = points + 100 WHERE "UID" = $1
+          RETURNING points`,
+          [uid]
+        );
+        points = profile.rows[0].points
+      }
     }
 
-    return res.json({ ...result, passed, completedTaskIndex });
+    return res.json({ ...result, passed, completedTaskIndex, points });
   } catch (error) {
     return res.status(500).json({ status: 'error', message: error.message });
   }

@@ -54,6 +54,7 @@ import task8BackgroundMusic from "../../assets/Scenes_Audio/Task8-Background-Aud
 
 import TopRightControls from "../../components/TopRightControls.jsx";
 import { useProgress } from "../../context/ProgressContext.js";
+import { useUserProfile } from '../../context/UserProfileContext.js'
 
 loader.config({ monaco });
 
@@ -1256,6 +1257,16 @@ function MissionPanel({
           theme="vs-dark"
           value={value}
           onChange={(nextValue) => setValue(nextValue ?? "")}
+          onMount={(editor) => {
+            // Use the CSS font, and re-measure it whenever a font finishes loading so the cursor lines up.
+            editor.updateOptions({
+              fontFamily: getComputedStyle(editor.getContainerDomNode()).fontFamily,
+            });
+            const remeasure = () => monaco.editor.remeasureFonts();
+            document.fonts.ready.then(remeasure);
+            document.fonts.addEventListener("loadingdone", remeasure);
+            editor.onDidDispose(() => document.fonts.removeEventListener("loadingdone", remeasure));
+          }}
           options={{
             minimap: { enabled: false },
             contextmenu: false,
@@ -1304,6 +1315,8 @@ export default function Puzzle() {
     saveProgress,
     recordAttempt,
   } = useProgress();
+  const { setProfile } = useUserProfile();
+
   const [currentTaskIndex, setCurrentTaskIndex] = useState(0);
   const [completedTaskIndex, setCompletedTaskIndex] = useState(() => {
     const saved = localStorage.getItem("completedTaskIndex");
@@ -1689,6 +1702,9 @@ export default function Puzzle() {
       saveCurrentProgress({ completedTutorials: updatedTutorials });
 
       setCompletedTaskIndex(result.completedTaskIndex);
+      if(result.points !== undefined){
+        setProfile((previous) => ({ ...previous, points: result.points }));
+      }
       localStorage.setItem("completedTaskIndex", String(result.completedTaskIndex));
 
       setTerminalOutput((previous) => [

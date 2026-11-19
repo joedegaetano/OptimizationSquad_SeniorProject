@@ -149,6 +149,7 @@ export function UserProfileProvider({ children }) {
             profile,
             profileError,
             updateAvatar,
+            setProfile,
         }),
         [profile, profileError, updateAvatar]
     );
