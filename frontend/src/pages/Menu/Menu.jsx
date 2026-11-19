@@ -10,6 +10,7 @@ import LoginModal from '../../components/LoginModal';
 import TopRightControls from '../../components/TopRightControls.jsx';
 import { useUserProfile } from '../../context/UserProfileContext.js';
 import { backgroundStyle } from '../../services/cosmetics.js';
+import menuBackgroundVideo from "../../assets/Scenes_Audio/Menu-Background-Audio.mp4";
 
 const menuItems = [
   { image: startBtn, route: "/Puzzle", alt: "Start Operation to Mars" },
@@ -59,6 +60,9 @@ export default function Menu() {
 
     return (
         <main className="menu-page" style={backgroundStyle(profile?.equipped?.backgrounds)}>
+
+            <audio src={menuBackgroundVideo} autoPlay loop />
+
             <div className={hasAccess ? "page-top-controls" : "account"}>
                 {hasAccess ? (
                     <>
