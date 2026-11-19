@@ -8,6 +8,7 @@ import loginBtn from "../../assets/button_login.png";
 import { useUserProfile } from "../../context/UserProfileContext.js";
 import { useProgress } from "../../context/ProgressContext.js";
 import TopRightControls from "../../components/TopRightControls.jsx";
+import { getVolume, setVolume as saveVolume } from "../../services/volume.js";
 
 const avatars = Array.from({ length: 7 }, (_, index) => ({
     id: index + 1,
@@ -45,10 +46,11 @@ export function AuthButton() {
 
 export default function Settings() {
     const navigate = useNavigate();
-    const { user, isAuthenticated, logout } = useAuth0();
+    const { user, isAuthenticated } = useAuth0();
     const { profile, profileError, updateAvatar } = useUserProfile();
     const { resetProgress } = useProgress();
     const [theme, setTheme] = useState(getInitialTheme);
+    const [volume, setVolume] = useState(getVolume);
     const [selectedAvatarID, setSelectedAvatarID] = useState(null);
     const [avatarError, setAvatarError] = useState("");
     const [savingAvatar, setSavingAvatar] = useState(false);
@@ -59,6 +61,10 @@ export default function Settings() {
         document.documentElement.dataset.theme = theme;
         localStorage.setItem("theme", theme);
     }, [theme]);
+
+    useEffect(() => {
+        saveVolume(volume);
+    }, [volume]);
 
     function handleAvatarChange(avatarID) {
         setAvatarError("");
@@ -110,14 +116,6 @@ export default function Settings() {
         } finally {
             setResettingProgress(false);
         }
-    }
-
-    function handleLogout() {
-        logout({
-            logoutParams: {
-                returnTo: window.location.origin,
-            },
-        });
     }
 
     const displayName = user?.name || user?.nickname || "Guest";
@@ -210,10 +208,19 @@ export default function Settings() {
                     </div>
                 </section>
 
-                <section>
-                    <div>
-                        <AuthButton />
-                    </div>
+                <section className="settings-section">
+                    <h2>SOUND</h2>
+                    <label className="volume-control">
+                        Volume
+                        <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            value={Math.round(volume * 100)}
+                            onChange={(event) => setVolume(Number(event.target.value) / 100)}
+                        />
+                        <span>{Math.round(volume * 100)}%</span>
+                    </label>
                 </section>
 
                 <section className="settings-section settings-danger-zone">
@@ -233,14 +240,7 @@ export default function Settings() {
                 <section className="settings-section settings-logout-section">
                     <h2>Sign out</h2>
                     <p>End your session and return to the main menu.</p>
-                    <button
-                        className="logout-button"
-                        type="button"
-                        disabled={!isAuthenticated}
-                        onClick={handleLogout}
-                    >
-                        Log out
-                    </button>
+                    <AuthButton />
                 </section>
             </section>
         </main>

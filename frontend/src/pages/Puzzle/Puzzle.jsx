@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import Editor, { loader } from "@monaco-editor/react";
+import { applyVolume } from "../../services/volume.js";
 import * as monaco from "monaco-editor";
 
 import mascotRobot from "../../assets/mascot_default_animation.gif";
@@ -1602,8 +1603,9 @@ export default function Puzzle() {
         }
       }}
       >
-        <video 
-          className="intro-video" 
+        <video
+          ref={applyVolume}
+          className="intro-video"
           autoPlay 
           playsInline
           onEnded={() => setIsIntroFading(true)}
@@ -1918,6 +1920,7 @@ export default function Puzzle() {
                 <>
                 <video
                   key={`${currentTaskIndex}-${videoState}`}
+                  ref={applyVolume}
                   className='mission-video'
                   autoPlay
                   loop
@@ -1928,6 +1931,7 @@ export default function Puzzle() {
 
                 <audio
                   key={currentTaskIndex}
+                  ref={applyVolume}
                   autoPlay
                   loop
                   src={currentTaskMusic}

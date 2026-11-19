@@ -144,6 +144,23 @@
     margin-right: 8px;
 }
 
+.volume-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.volume-control input {
+    flex: 1;
+    max-width: 280px;
+    accent-color: var(--accent);
+}
+
+.volume-control span {
+    min-width: 4ch;
+    font-family: "Share Tech Mono", "Courier New", monospace;
+}
+
 .settings-danger-zone p {
     margin-bottom: 16px;
 }
