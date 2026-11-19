@@ -16,38 +16,38 @@ import task1BackgroundMusic from "../../assets/Scenes_Audio/Task1-Background-Aud
 import task2DefaultVideo from "../../assets/Scenes_Audio/Task2-Default-Audio.mp4"
 import task2SuccessVideo from "../../assets/Scenes_Audio/Task2-Success-Audio.mp4"
 import task2FailVideo from "../../assets/Scenes_Audio/Task2-Fail-Audio.mp4"
-// import task2BackgroundMusic from "../../assets/Scenes_Audio/Task2-Background-Audio.mp4"
+import task2BackgroundMusic from "../../assets/Scenes_Audio/Task2-Background-Audio.mp4"
 
 import task3DefaultVideo from "../../assets/Scenes_Audio/Task3-Default-Audio.mp4"
 import task3SuccessVideo from "../../assets/Scenes_Audio/Task3-Success-Audio.mp4"
 import task3FailVideo from "../../assets/Scenes_Audio/Task3-Fail-Audio.mp4"
-// import task3BackgroundMusic from "../../assets/Scenes_Audio/Task3-Background-Audio.mp4"
+import task3BackgroundMusic from "../../assets/Scenes_Audio/Task3-Background-Audio.mp4"
 import task3TutorialImage from "../../assets/binary_to_decimal_chart.jpg"
 
 import task4DefaultVideo from "../../assets/Scenes_Audio/Task4-Default-Audio.mp4"
 import task4SuccessVideo from "../../assets/Scenes_Audio/Task4-Success-Audio.mp4"
 import task4FailVideo from "../../assets/Scenes_Audio/Task4-Fail-Audio.mp4"
-// import task4BackgroundMusic from "../../assets/Scenes_Audio/Task4-Background-Audio.mp4"
+import task4BackgroundMusic from "../../assets/Scenes_Audio/Task4-Background-Audio.mp4"
 
 import task5DefaultVideo from "../../assets/Scenes_Audio/Task5-Default-Audio.mp4"
 import task5SuccessVideo from "../../assets/Scenes_Audio/Task5-Success-Audio.mp4"
 import task5FailVideo from "../../assets/Scenes_Audio/Task5-Fail-Audio.mp4"
-// import task5BackgroundMusic from "../../assets/Scenes_Audio/Task5-Background-Audio.mp4"
+import task5BackgroundMusic from "../../assets/Scenes_Audio/Task5-Background-Audio.mp4"
 
 import task6DefaultVideo from "../../assets/Scenes_Audio/Task6-Default-Audio.mp4"
 import task6SuccessVideo from "../../assets/Scenes_Audio/Task6-Success-Audio.mp4"
 import task6FailVideo from "../../assets/Scenes_Audio/Task6-Fail-Audio.mp4"
-// import task6BackgroundMusic from "../../assets/Scenes_Audio/Task6-Background-Audio.mp4"
+import task6BackgroundMusic from "../../assets/Scenes_Audio/Task6-Background-Audio.mp4"
 
 import task7DefaultVideo from "../../assets/Scenes_Audio/Task7-Default-Audio.mp4"
 import task7SuccessVideo from "../../assets/Scenes_Audio/Task7-Success-Audio.mp4"
 import task7FailVideo from "../../assets/Scenes_Audio/Task7-Fail-Audio.mp4"
-// import task7BackgroundMusic from "../../assets/Scenes_Audio/Task7-Background-Audio.mp4"
+import task7BackgroundMusic from "../../assets/Scenes_Audio/Task7-Background-Audio.mp4"
 
 import task8DefaultVideo from "../../assets/Scenes_Audio/Task8-Default-Audio.mp4"
 import task8SuccessVideo from "../../assets/Scenes_Audio/Task8-Success-Audio.mp4"
 import task8FailVideo from "../../assets/Scenes_Audio/Task8-Fail-Audio.mp4"
-// import task8BackgroundMusic from "../../assets/Scenes_Audio/Task8-Background-Audio.mp4"
+import task8BackgroundMusic from "../../assets/Scenes_Audio/Task8-Background-Audio.mp4"
 
 
 import TopRightControls from "../../components/TopRightControls.jsx";
@@ -175,6 +175,17 @@ const missionVideoMap = [
     failure: task8FailVideo,
   },
 ]
+
+const backgroundMusicMap = [
+  task1BackgroundMusic,
+  task2BackgroundMusic,
+  task3BackgroundMusic,
+  task4BackgroundMusic,
+  task5BackgroundMusic,
+  task6BackgroundMusic,
+  task7BackgroundMusic,
+  task8BackgroundMusic,
+];
 
 const taskContents = [
   {
@@ -1267,6 +1278,7 @@ export default function Puzzle() {
   const currentExercise = exerciseContents[currentTaskIndex];
   const currentMission = missionContents[currentTaskIndex];
   const currentMissionVideo = missionVideoMap[currentTaskIndex]?.[videoState] ?? introVideo;
+  const currentTaskMusic = backgroundMusicMap[currentTaskIndex];
   const tutorialDisplayText = tutorialPreviouslyCompleted
     ? currentTutorial.text
     : displayedTutorialText;
@@ -1813,9 +1825,12 @@ export default function Puzzle() {
                   <source src={currentMissionVideo} type="video/mp4" />
                 </video>
 
-                <audio autoPlay loop>
-                  <source src={task1BackgroundMusic} type="audio/mp4" />
-                </audio>
+                <audio
+                  key={currentTaskIndex}
+                  autoPlay
+                  loop
+                  src={currentTaskMusic}
+                />
                 </>
               ) : (
                 <div className="transmission">
