@@ -6,49 +6,50 @@ import Editor, { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
 
 import mascotRobot from "../../assets/mascot_default_animation.gif";
-import introVideo from "../../assets/Scenes_Audio/IntroScene.mp4"
+import mascotFail from "../../assets/mascot_fail_animation.gif";
+import mascotSuccess from "../../assets/mascot_success_animation.gif";
+import introVideo from "../../assets/Scenes_Audio/IntroScene.mp4";
 
-import task1DefaultVideo from "../../assets/Scenes_Audio/Task1-Default-Audio.mp4"
-import task1SuccessVideo from "../../assets/Scenes_Audio/Task1-Success-Audio.mp4"
-import task1FailVideo from "../../assets/Scenes_Audio/Task1-Fail-Audio.mp4"
-import task1BackgroundMusic from "../../assets/Scenes_Audio/Task1-Background-Audio.mp4"
+import task1DefaultVideo from "../../assets/Scenes_Audio/Task1-Default-Audio.mp4";
+import task1SuccessVideo from "../../assets/Scenes_Audio/Task1-Success-Audio.mp4";
+import task1FailVideo from "../../assets/Scenes_Audio/Task1-Fail-Audio.mp4";
+import task1BackgroundMusic from "../../assets/Scenes_Audio/Task1-Background-Audio.mp4";
 
-import task2DefaultVideo from "../../assets/Scenes_Audio/Task2-Default-Audio.mp4"
-import task2SuccessVideo from "../../assets/Scenes_Audio/Task2-Success-Audio.mp4"
-import task2FailVideo from "../../assets/Scenes_Audio/Task2-Fail-Audio.mp4"
-import task2BackgroundMusic from "../../assets/Scenes_Audio/Task2-Background-Audio.mp4"
+import task2DefaultVideo from "../../assets/Scenes_Audio/Task2-Default-Audio.mp4";
+import task2SuccessVideo from "../../assets/Scenes_Audio/Task2-Success-Audio.mp4";
+import task2FailVideo from "../../assets/Scenes_Audio/Task2-Fail-Audio.mp4";
+import task2BackgroundMusic from "../../assets/Scenes_Audio/Task2-Background-Audio.mp4";
 
-import task3DefaultVideo from "../../assets/Scenes_Audio/Task3-Default-Audio.mp4"
-import task3SuccessVideo from "../../assets/Scenes_Audio/Task3-Success-Audio.mp4"
-import task3FailVideo from "../../assets/Scenes_Audio/Task3-Fail-Audio.mp4"
-import task3BackgroundMusic from "../../assets/Scenes_Audio/Task3-Background-Audio.mp4"
-import task3TutorialImage from "../../assets/binary_to_decimal_chart.jpg"
+import task3DefaultVideo from "../../assets/Scenes_Audio/Task3-Default-Audio.mp4";
+import task3SuccessVideo from "../../assets/Scenes_Audio/Task3-Success-Audio.mp4";
+import task3FailVideo from "../../assets/Scenes_Audio/Task3-Fail-Audio.mp4";
+import task3BackgroundMusic from "../../assets/Scenes_Audio/Task3-Background-Audio.mp4";
+import task3TutorialImage from "../../assets/binary_to_decimal_chart.jpg";
 
-import task4DefaultVideo from "../../assets/Scenes_Audio/Task4-Default-Audio.mp4"
-import task4SuccessVideo from "../../assets/Scenes_Audio/Task4-Success-Audio.mp4"
-import task4FailVideo from "../../assets/Scenes_Audio/Task4-Fail-Audio.mp4"
-import task4BackgroundMusic from "../../assets/Scenes_Audio/Task4-Background-Audio.mp4"
+import task4DefaultVideo from "../../assets/Scenes_Audio/Task4-Default-Audio.mp4";
+import task4SuccessVideo from "../../assets/Scenes_Audio/Task4-Success-Audio.mp4";
+import task4FailVideo from "../../assets/Scenes_Audio/Task4-Fail-Audio.mp4";
+import task4BackgroundMusic from "../../assets/Scenes_Audio/Task4-Background-Audio.mp4";
 
-import task5DefaultVideo from "../../assets/Scenes_Audio/Task5-Default-Audio.mp4"
-import task5SuccessVideo from "../../assets/Scenes_Audio/Task5-Success-Audio.mp4"
-import task5FailVideo from "../../assets/Scenes_Audio/Task5-Fail-Audio.mp4"
-import task5BackgroundMusic from "../../assets/Scenes_Audio/Task5-Background-Audio.mp4"
+import task5DefaultVideo from "../../assets/Scenes_Audio/Task5-Default-Audio.mp4";
+import task5SuccessVideo from "../../assets/Scenes_Audio/Task5-Success-Audio.mp4";
+import task5FailVideo from "../../assets/Scenes_Audio/Task5-Fail-Audio.mp4";
+import task5BackgroundMusic from "../../assets/Scenes_Audio/Task5-Background-Audio.mp4";
 
-import task6DefaultVideo from "../../assets/Scenes_Audio/Task6-Default-Audio.mp4"
-import task6SuccessVideo from "../../assets/Scenes_Audio/Task6-Success-Audio.mp4"
-import task6FailVideo from "../../assets/Scenes_Audio/Task6-Fail-Audio.mp4"
-import task6BackgroundMusic from "../../assets/Scenes_Audio/Task6-Background-Audio.mp4"
+import task6DefaultVideo from "../../assets/Scenes_Audio/Task6-Default-Audio.mp4";
+import task6SuccessVideo from "../../assets/Scenes_Audio/Task6-Success-Audio.mp4";
+import task6FailVideo from "../../assets/Scenes_Audio/Task6-Fail-Audio.mp4";
+import task6BackgroundMusic from "../../assets/Scenes_Audio/Task6-Background-Audio.mp4";
 
-import task7DefaultVideo from "../../assets/Scenes_Audio/Task7-Default-Audio.mp4"
-import task7SuccessVideo from "../../assets/Scenes_Audio/Task7-Success-Audio.mp4"
-import task7FailVideo from "../../assets/Scenes_Audio/Task7-Fail-Audio.mp4"
-import task7BackgroundMusic from "../../assets/Scenes_Audio/Task7-Background-Audio.mp4"
+import task7DefaultVideo from "../../assets/Scenes_Audio/Task7-Default-Audio.mp4";
+import task7SuccessVideo from "../../assets/Scenes_Audio/Task7-Success-Audio.mp4";
+import task7FailVideo from "../../assets/Scenes_Audio/Task7-Fail-Audio.mp4";
+import task7BackgroundMusic from "../../assets/Scenes_Audio/Task7-Background-Audio.mp4";
 
-import task8DefaultVideo from "../../assets/Scenes_Audio/Task8-Default-Audio.mp4"
-import task8SuccessVideo from "../../assets/Scenes_Audio/Task8-Success-Audio.mp4"
-import task8FailVideo from "../../assets/Scenes_Audio/Task8-Fail-Audio.mp4"
-import task8BackgroundMusic from "../../assets/Scenes_Audio/Task8-Background-Audio.mp4"
-
+import task8DefaultVideo from "../../assets/Scenes_Audio/Task8-Default-Audio.mp4";
+import task8SuccessVideo from "../../assets/Scenes_Audio/Task8-Success-Audio.mp4";
+import task8FailVideo from "../../assets/Scenes_Audio/Task8-Fail-Audio.mp4";
+import task8BackgroundMusic from "../../assets/Scenes_Audio/Task8-Background-Audio.mp4";
 
 import TopRightControls from "../../components/TopRightControls.jsx";
 import { useProgress } from "../../context/ProgressContext.js";
@@ -1259,6 +1260,8 @@ export default function Puzzle() {
 
   const [showMissionScene, setShowMissionScene] = useState(false);
   const [videoState, setVideoState] = useState("default");
+  const [mascotState, setMascotState] = useState("default");
+  const [mascotReactionKey, setMascotReactionKey] = useState(0);
   const [exercisePassed, setExercisePassed] = useState(false);
   const [exerciseAnswers, setExerciseAnswers] = useState({});
 
@@ -1388,6 +1391,23 @@ export default function Puzzle() {
     progressLoaded,
   ]);
 
+  useEffect(() => {
+    if (mascotState === "default") {
+      return;
+    }
+    const timeout = window.setTimeout(() => {
+      setMascotState("default");
+    }, 3000);
+    return () => window.clearTimeout(timeout);
+  }, [mascotState, mascotReactionKey]);
+
+  const showMascotReaction = (reaction) => {
+    setMascotState(reaction);
+
+    //Force the GIF to restart, even if the same reaction happens twice
+    setMascotReactionKey((previous) => previous + 1);
+  };
+
   const handleExerciseSubmit = () => {
     if (!currentExercise) {
       return;
@@ -1415,7 +1435,8 @@ export default function Puzzle() {
     );
 
     if (allCorrect) {
-      setExercisePassed(true);  
+      setExercisePassed(true);
+      showMascotReaction("success");
       
       const updatedTutorials = [
         ...new Set([
@@ -1447,6 +1468,7 @@ export default function Puzzle() {
         "[MISSION COMMAND] Proceed to the mission objective.",
       ]);
     } else {
+      showMascotReaction("failure");
       recordTaskAttempt(currentTaskIndex, {
         status: "failed",
         score: 0,
@@ -1543,6 +1565,7 @@ export default function Puzzle() {
       });
       result = await response.json();
       if (!response.ok) {
+        showMascotReaction("failure");
         setTerminalOutput((previous) => [
           ...previous,
           `[ERROR] Could not run code: ${result.message || "Code execution failed"}`,
@@ -1550,6 +1573,7 @@ export default function Puzzle() {
         return;
       }
     } catch (error) {
+      showMascotReaction("failure");
       setTerminalOutput((previous) => [
         ...previous,
         `[ERROR] Could not run code: ${error.message}`,
@@ -1569,6 +1593,7 @@ export default function Puzzle() {
     if (isCorrect) {
       setMissionPassed(true);
       setVideoState("success");
+      showMascotReaction("success");
       // Mark the tutorial as completed
       const updatedTutorials = [
         ...new Set([
@@ -1609,6 +1634,7 @@ export default function Puzzle() {
       ]);
     } else {
       setVideoState("failure");
+      showMascotReaction("failure");
       recordTaskAttempt(currentTaskIndex, {
         status: "failed",
         score: 0,
@@ -1778,9 +1804,18 @@ export default function Puzzle() {
                   aria-label="Coding assistant mascot"
               >
                 <img
+                    key={`${mascotState}-${mascotReactionKey}`}
                     className="mascot-image"
-                    src={mascotRobot}
-                    alt="Cute robot coding assistant"
+                    src={
+                      mascotState === "success" ? mascotSuccess :
+                      mascotState === "failure" ? mascotFail :
+                      mascotRobot
+                    }
+                    alt={
+                      mascotState === "success" ? "Robot happy" :
+                      mascotState === "failure" ? "Robot disappointed" :
+                      "Cute robot coding assistant"
+                    }
                 />
               </div>
             </div>
