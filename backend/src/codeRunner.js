@@ -82,14 +82,15 @@ async function runCpp(source){
             ],
 
             HostConfig: {
-                Runtime: "runc",
+                // "runsc" (gVisor) on the server for a stronger sandbox; plain "runc" locally.
+                Runtime: process.env.CODE_RUNNER_RUNTIME || "runc",
                 NetworkMode: "none",
                 Memory: 2 * 1024 ** 3,
                 MemorySwap: 2 * 1024 ** 3,
                 NanoCpus: 1e8,
                 PidsLimit: 64,
                 ReadonlyRootfs: true,
-                capDrop: ["ALL"],
+                CapDrop: ["ALL"],
                 SecurityOpt: ["no-new-privileges"],
                 Tmpfs: {
                     "/tmp": "rw,exec,nosuid,nodev,size=256m,mode=1777"

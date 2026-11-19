@@ -25,6 +25,9 @@ const auth0Jwks = auth0Domain
   : null;
 const AnthropicClient = new Anthropic();
 
+// Behind nginx, use the real client IP (from X-Forwarded-For) so rate limits are per player.
+app.set('trust proxy', 'loopback');
+
 app.use(cors());
 app.use(express.json());
 
