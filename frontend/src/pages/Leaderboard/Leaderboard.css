@@ -1,8 +1,15 @@
 .leaderboard-page {
+    position: relative;
     min-height: 100vh;
+    width: 100%;
     box-sizing: border-box;
     padding: 110px 24px 64px;
-    background: var(--bg);
+
+    background-color: #363765;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
     color: var(--text);
 }
 
@@ -11,9 +18,12 @@
     margin: 0 auto;
     padding: 28px 32px 40px;
     box-sizing: border-box;
+
     border: 1px solid var(--border);
     border-radius: 16px;
-    background: color-mix(in srgb, var(--bg) 92%, var(--text-h));
+
+    background: rgba(15, 20, 55, 0.88);
+    backdrop-filter: blur(6px);
 }
 
 .leaderboard-card h1 {
