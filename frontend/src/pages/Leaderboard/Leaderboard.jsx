@@ -27,7 +27,7 @@ export default function Leaderboard() {
 
         let cancelled = false;
         getAccessTokenSilently()
-            .then((token) => fetch(`${API_URL}/api/leaderboard?limit=50`, {
+            .then((token) => fetch(`${API_URL}/api/leaderboard?limit=5`, {
                 headers: { Authorization: `Bearer ${token}` },
             }))
             .then(async (response) => {
@@ -39,7 +39,7 @@ export default function Leaderboard() {
             })
             .then((leaderboard) => {
                 if (!cancelled) {
-                    setEntries(leaderboard);
+                    setEntries(leaderboard.slice(0, 5));
                     setError("");
                 }
             })
