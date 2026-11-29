@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import backBtn from "../../assets/button_back.png";
 import TopRightControls from "../../components/TopRightControls.jsx";
 import defaultProfileIcon from "../../assets/default_profile_icon_darkmode.png";
+import { backgroundStyle } from '../../services/cosmetics.js';
+import { useUserProfile } from '../../context/UserProfileContext.js';
+
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 const avatarImages = Array.from({ length: 7 }, (_, index) => (
@@ -14,6 +17,7 @@ const avatarImages = Array.from({ length: 7 }, (_, index) => (
 export default function Leaderboard() {
     const navigate = useNavigate();
     const { getAccessTokenSilently, isAuthenticated } = useAuth0();
+    const { profile } = useUserProfile();
     const [entries, setEntries] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -60,7 +64,7 @@ export default function Leaderboard() {
     }, [getAccessTokenSilently, isAuthenticated]);
 
     return (
-        <main className="leaderboard-page">
+        <main className="leaderboard-page" style={backgroundStyle(profile?.equipped?.backgrounds)}>
             <div className="page-top-controls"><TopRightControls /></div>
             <div className="back-button">
                 <button
