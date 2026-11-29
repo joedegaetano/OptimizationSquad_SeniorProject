@@ -1,9 +1,11 @@
 .menu-page {
+    position: relative;
     min-height: 100vh;
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
+
     background-image: url("../../assets/menubackground.png");
     background-size: cover;
     background-position: center;
@@ -11,36 +13,42 @@
     background-color: #363765;
 }
 
+/* MENU TITLE */
+
 .menu-title {
     margin-top: 80px;
-    margin-bottom: 60px;
+    margin-bottom: 0;
     padding-top: 50px;
+
     font-family: "Orbitron", sans-serif;
     font-size: 72px;
     text-align: center;
     color: #caff75;
+
     text-shadow:
-    0 0 4px #d4ff8f,
-    0 0 10px #b8ff5e,
-    0 0 19px rgb(172 255 91 / 65%);
+        0 0 4px #d4ff8f,
+        0 0 10px #b8ff5e,
+        0 0 19px rgb(172 255 91 / 65%);
 }
 
+/* MENU BUTTONS */
+
 .menu-buttons {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 50px;
-    /* width: 320px; */
-    padding-top: 50px;
+
+    padding-top: 0;
+    z-index: 2;
 }
 
 .menu-button {
-    /* width: 100%;
-    padding: 18px 25px;
-    font-size: 20px;
-    font-weight: bold;
-    background-color: white;
-    color: #222;
-    border: 2px solid #333; */
     border-radius: 10px;
     cursor: pointer;
     transition: 0.2s;
@@ -50,6 +58,58 @@
     background-color: #e7e7e7;
     transform: scale(1.03);
 }
+
+/* MASCOT */
+
+.mascot-section {
+    position: absolute;
+    top: 20%;
+    left: 15%;
+
+    width: 25%;
+    max-width: 320px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 15px;
+
+    z-index: 1;
+}
+
+.mascot-message {
+    color: #caff75;
+    font-family: "Share Tech Mono", monospace;
+    font-size: 17px;
+    line-height: 1.6;
+
+    background: rgba(15, 20, 55, 0.85);
+    border: 2px solid #caff75;
+    border-radius: 12px;
+
+    padding: 15px 20px;
+    width: 100%;
+    box-sizing: border-box;
+
+    text-align: center;
+
+    box-shadow:
+        0 0 8px rgba(202, 255, 117, 0.5),
+        inset 0 0 10px rgba(202, 255, 117, 0.1);
+
+    text-shadow: 0 0 8px rgba(202, 255, 117, 0.5);
+}
+
+.menu-mascot {
+    width: 230px;
+    height: 230px;
+    object-fit: contain;
+}
+
+/* USER STATUS */
+
 .user-status {
     position: absolute;
     top: 25px;
@@ -65,20 +125,59 @@
     font-weight: bold;
 }
 
-/* .avatar-placeholder {
-    width: 65px;
-    height: 65px;
+/* RESPONSIVE */
 
-    border-radius: 50%;
-    border: 3px solid #333;
+@media (max-width: 1000px) {
+    .menu-title {
+        font-size: 52px;
+    }
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    .mascot-section {
+        left: 2%;
+        width: 25%;
+    }
 
-    background-color: #ddd;
-    color: #555;
+    .menu-mascot {
+        width: 170px;
+        height: 170px;
+    }
 
-    font-size: 28px;
-    font-weight: bold;
-} */
+    .mascot-message {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 700px) {
+    .menu-page {
+        min-height: 100vh;
+        overflow-y: auto;
+    }
+
+    .menu-title {
+        font-size: 36px;
+        margin-top: 80px;
+        padding-top: 20px;
+    }
+
+    .mascot-section {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 85%;
+        margin: 25px auto 0;
+    }
+
+    .menu-mascot {
+        width: 140px;
+        height: 140px;
+    }
+
+    .menu-buttons {
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        margin: 20px auto;
+        gap: 25px;
+    }
+}
