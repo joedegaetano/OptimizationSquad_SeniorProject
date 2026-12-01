@@ -38,6 +38,7 @@
     top: 20%;
     left: 50%;
     transform: translateX(-50%);
+    background: transparent;
 
     display: flex;
     flex-direction: column;
@@ -49,14 +50,27 @@
 }
 
 .menu-button {
-    border-radius: 10px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: none;
+    box-shadow: none;
     cursor: pointer;
-    transition: 0.2s;
+    transition: transform 0.2s;
 }
 
 .menu-button:hover {
-    background-color: #e7e7e7;
+    background: none;
     transform: scale(1.03);
+}
+
+.menu-button:focus {
+    outline: none;
+}
+
+.menu-button:focus-visible {
+    outline: 3px solid #caff75;
+    outline-offset: 4px;
 }
 
 /* MASCOT */
