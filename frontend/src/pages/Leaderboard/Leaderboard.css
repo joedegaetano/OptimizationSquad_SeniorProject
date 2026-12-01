@@ -2,8 +2,11 @@
     position: relative;
     min-height: 100vh;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     box-sizing: border-box;
-    padding: 110px 24px 64px;
+    padding: 0 24px 64px;
 
     background-color: #363765;
     background-size: cover;
@@ -11,6 +14,55 @@
     background-repeat: no-repeat;
 
     color: var(--text);
+}
+
+/* Back button: top-left of the page, in the normal flow like the Settings page */
+.leaderboard-back-button {
+    display: block;
+    align-self: flex-start;
+    margin: 32px 0 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.leaderboard-back-button img {
+    display: block;
+}
+
+.leaderboard-back-button:hover {
+    transform: scale(1.05);
+}
+
+.leaderboard-back-button:focus-visible {
+    outline: 3px solid #caff75;
+    outline-offset: 4px;
+}
+
+.leaderboard-title {
+    margin-top: 20px;
+    margin-bottom: 100px;
+    padding-top: 30px;
+    font-size: 72px;
+    text-align: center;
+    color: #caff75;
+    text-shadow:
+        0 0 4px #d4ff8f,
+        0 0 10px #b8ff5e,
+        0 0 19px rgb(172 255 91 / 65%);
+}
+
+.leaderboard-content {
+    position: relative;
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .leaderboard-card {
@@ -93,9 +145,95 @@
     color: #d93636;
 }
 
+.leaderboard-mascot {
+    position: absolute;
+    right: calc(100% + 30px);
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 15px;
+}
+
+.leaderboard-mascot-image {
+    display: block;
+    width: 230px;
+    height: 230px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.leaderboard-speech {
+    color: #caff75;
+    font-family: "Share Tech Mono", monospace;
+    font-size: 17px;
+    line-height: 1.5;
+
+    background: rgba(15, 20, 55, 0.85);
+    border: 2px solid #caff75;
+    border-radius: 12px;
+
+    padding: 10px 10px;
+    width: 100%;
+    box-sizing: border-box;
+
+    text-align: center;
+
+    box-shadow:
+        0 0 8px rgba(202, 255, 117, 0.5),
+        inset 0 0 10px rgba(202, 255, 117, 0.1);
+
+    text-shadow: 0 0 8px rgba(202, 255, 117, 0.5);
+}
+
+.leaderboard-winner {
+    display: block;
+    margin: 8px 0;
+    color: #caff75;
+    font-size: 25px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+
+    text-shadow:
+        0 0 5px #d4ff8f,
+        0 0 12px rgba(184, 255, 94, 0.7);
+}
+
+@media (max-width: 1250px) {
+    .leaderboard-content {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .leaderboard-mascot {
+        position: static;
+        transform: none;
+        width: min(100%, 320px);
+    }
+
+    .leaderboard-mascot-image {
+        width: 150px;
+        height: 150px;
+    }
+
+    .leaderboard-card {
+        width: min(760px, 100%);
+    }
+}
+
 @media (max-width: 600px) {
     .leaderboard-page {
-        padding-inline: 12px;
+        padding: 100px 12px 40px;
+    }
+
+    .leaderboard-title {
+        font-size: 40px;
+        margin-bottom: 30px;
     }
 
     .leaderboard-card {
