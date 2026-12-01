@@ -112,6 +112,43 @@ export function UserProfileProvider({ children }) {
         profileUid
     ]);
 
+    // Refresh profile data from the backend
+    const refreshProfile = useCallback(async () => {
+    if (!isAuthenticated || typeof profileUid !== "string") {
+        throw new Error("You must be signed in to refresh your profile.");
+    }
+
+    const token = await getBackendToken();
+
+    const response = await fetch(
+        `${import.meta.env.VITE_API_URL || "http://localhost:4000"}/api/user-profile/ensure`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+                username: profileUid,
+            }),
+        }
+    );
+
+    const body = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(body.message || "Unable to refresh profile");
+    }
+
+    setProfile((previous) => ({
+        ...previous,
+        ...body.profile,
+        avatarID: body.profile?.avatarID ?? 1,
+    }));
+
+    }, [getBackendToken, isAuthenticated, profileUid]);
+
+
     // Update avatar
     const updateAvatar = useCallback(async (avatarID) => {
         if (!isAuthenticated || typeof profileUid !== "string") {
@@ -158,9 +195,10 @@ export function UserProfileProvider({ children }) {
             profile,
             profileError,
             updateAvatar,
+            refreshProfile,
             setProfile,
         }),
-        [profile, profileError, updateAvatar]
+        [profile, profileError, updateAvatar, refreshProfile]
     );
 
     return (

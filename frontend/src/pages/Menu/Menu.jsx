@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import leaderboardBtn from "../../assets/button_leaderboard.png";
 import profileBtn from "../../assets/button_profile.png";
+import mascotRobot from "../../assets/mascot_default_animation.gif";
 import shopBtn from "../../assets/button_shop.png";
 import startBtn from "../../assets/button_start.png";
 import LoginModal from '../../components/LoginModal';
@@ -86,6 +87,19 @@ export default function Menu() {
             )}
 
             <h1 className="menu-title">LOOP &amp; LEARN C++</h1>
+
+            
+            <div className="mascot-section">
+                <p className="mascot-message">
+                    {hasAccess 
+                    ? "Welcome back, Commander! Ready for your next mission?"
+                    : "Welcome! Log in or sign up to join to start your mission!"}
+                </p>
+
+                <img src={mascotRobot} alt="cute robot" className="menu-mascot"/>
+
+            </div>
+
 
             <div className="menu-buttons">
                 {menuItems.map((item) => (
