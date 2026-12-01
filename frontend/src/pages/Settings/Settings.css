@@ -1,9 +1,26 @@
-.settings-page {
+/* .settings-page {
     min-height: 100vh;
     box-sizing: border-box;
     padding: 32px 24px 64px;
     background: var(--bg);
     color: var(--text);
+} */
+
+.settings-page {
+    position: relative;
+    height: 100vh;
+    min-height: 650px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 110px 24px 64px;
+
+    background-color: #363765;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    color: var(--text);
+    overflow: hidden;
 }
 
 .settings-back-button {
@@ -19,18 +36,39 @@
 }
 
 .settings-card {
-    width: min(760px, 100%);
+    width: min(1100px, 100%);
+    height: calc(100vh - 130px);
+    max-height: 850px;
+    min-height: 520px;
     margin: 0 auto;
-    padding: 24px 32px 40px;
+    padding: 20px 30px;
     box-sizing: border-box;
+
     border: 1px solid var(--border);
     border-radius: 16px;
     background: color-mix(in srgb, var(--bg) 92%, var(--text-h));
+
+    display: flex;
+    flex-direction: column;
 }
 
 .settings-card h1 {
     margin: 0 0 28px;
     font-family: "Share Tech Mono", "Courier New", monospace;
+}
+
+.settings-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    flex: 1;
+    min-height: 0;
+}
+
+.settings-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
 .settings-section {
@@ -106,6 +144,7 @@
 
 .account-details dt {
     font-weight: 700;
+    align-content: center;
 }
 
 .account-details dd {
@@ -212,17 +251,28 @@
     opacity: 0.5;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 800px) {
+    .settings-page {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+        padding: 100px 16px 32px;
+    }
+
     .settings-card {
+        height: auto;
+        max-height: none;
+        min-height: 0;
         padding: 20px;
     }
 
-    .account-details dl > div {
-        display: block;
+    .settings-columns {
+        grid-template-columns: 1fr;
+        gap: 0;
     }
 
-    .account-details dd {
-        margin-top: 4px;
-        text-align: left;
+    .avatar-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
