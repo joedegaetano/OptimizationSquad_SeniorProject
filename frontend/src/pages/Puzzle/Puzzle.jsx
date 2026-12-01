@@ -6,6 +6,8 @@ import Editor, { loader } from "@monaco-editor/react";
 import { applyVolume } from "../../services/volume.js";
 import { MASCOT_COSTUMES } from "../../services/cosmetics.js";
 import * as monaco from "monaco-editor";
+import tutorialBackgroundVideo from "../../assets/Scenes_Audio/Tutorial-Background-Audio.mp4";
+
 
 import mascotRobot from "../../assets/mascot_default_animation.gif";
 import mascotFail from "../../assets/mascot_fail_animation.gif";
@@ -1981,6 +1983,9 @@ export default function Puzzle() {
                 </>
               ) : (
                 <div className="transmission">
+
+                <audio key={currentTaskIndex} src={tutorialBackgroundVideo} autoPlay loop />
+                
                 <div className="transmission__header">
                   <div>
                     <div className="transmission__signal">
