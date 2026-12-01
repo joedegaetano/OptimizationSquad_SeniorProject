@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import backBtn from "../../assets/button_back.png";
 import logoutBtn from "../../assets/button_logout.png";
 import loginBtn from "../../assets/button_login.png";
+import resetBtn from "../../assets/button_reset.png";
 import { useUserProfile } from "../../context/UserProfileContext.js";
 import { useProgress } from "../../context/ProgressContext.js";
 import TopRightControls from "../../components/TopRightControls.jsx";
@@ -47,7 +48,7 @@ export function AuthButton() {
 export default function Settings() {
     const navigate = useNavigate();
     const { user, isAuthenticated } = useAuth0();
-    const { profile, profileError, updateAvatar } = useUserProfile();
+    const { profile, profileError, updateAvatar, refreshProfile } = useUserProfile();
     const { resetProgress } = useProgress();
     const [theme, setTheme] = useState(getInitialTheme);
     const [volume, setVolume] = useState(getVolume);
@@ -108,6 +109,7 @@ export default function Settings() {
 
         try {
             await resetProgress();
+            await refreshProfile();
             localStorage.removeItem("completedTaskIndex");
             localStorage.removeItem("completedTutorials");
             localStorage.removeItem("introSeen");
@@ -129,119 +131,127 @@ export default function Settings() {
                 <img src={backBtn} alt="" width="150" />
             </button>
 
+            <div className="settings-title">USER SETTINGS</div>
+
             <section className="settings-card">
-                <h1>USER SETTINGS</h1>
 
-                <section className="settings-section">
-                    <h2>CHOOSE YOUR AVATAR</h2>
-                    <div className="avatar-grid" role="radiogroup" aria-label="Choose your avatar">
-                        {avatars.map((avatar) => (
+                <div className="settings-columns">
+                    <div className="settings-column">
+                        <section className="settings-section">
+                            <h2>CHOOSE YOUR AVATAR</h2>
+                            <div className="avatar-grid" role="radiogroup" aria-label="Choose your avatar">
+                                {avatars.map((avatar) => (
+                                    <button
+                                        className={`avatar-option ${currentAvatarID === avatar.id ? "selected" : ""}`}
+                                        key={avatar.id}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={currentAvatarID === avatar.id}
+                                        disabled={!isAuthenticated || savingAvatar}
+                                        onClick={() => handleAvatarChange(avatar.id)}
+                                    >
+                                        <img src={avatar.src} alt={`Avatar ${avatar.id}`} />
+                                    </button>
+                                ))}
+                            </div>
                             <button
-                                className={`avatar-option ${currentAvatarID === avatar.id ? "selected" : ""}`}
-                                key={avatar.id}
+                                className="save-avatar-button"
                                 type="button"
-                                role="radio"
-                                aria-checked={currentAvatarID === avatar.id}
-                                disabled={!isAuthenticated || savingAvatar}
-                                onClick={() => handleAvatarChange(avatar.id)}
+                                disabled={
+                                    !isAuthenticated ||
+                                    savingAvatar ||
+                                    currentAvatarID === null ||
+                                    currentAvatarID === profile?.avatarID
+                                }
+                                onClick={handleSaveAvatar}
                             >
-                                <img src={avatar.src} alt={`Avatar ${avatar.id}`} />
+                                {savingAvatar ? "Saving..." : "Save avatar"}
                             </button>
-                        ))}
+                            {avatarError && <p className="settings-error" role="alert">{avatarError}</p>}
+                            {profileError && <p className="settings-error" role="alert">{profileError}</p>}
+                        </section>
+
+                        <section className="settings-section account-details">
+                            <h2>YOUR INFORMATION</h2>
+                            <dl>
+                                <div><dt>Name</dt><dd>{displayName}</dd></div>
+                                <div><dt>Email</dt><dd>{email}</dd></div>
+                                <div><dt>Username</dt><dd>{username}</dd></div>
+                                <div><dt>Points</dt><dd>{profile?.points ?? 0}</dd></div>
+                                <div>
+                                    <dt>Your avatar</dt>
+                                    <dd>
+                                        {profile ? (
+                                            <img
+                                                className="current-avatar"
+                                                src={avatars[(profile?.avatarID ?? 1) - 1]?.src}
+                                                alt="Your avatar"
+                                            />
+                                        ) : (
+                                            "Not selected"
+                                        )}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </section>
                     </div>
-                    <button
-                        className="save-avatar-button"
-                        type="button"
-                        disabled={
-                            !isAuthenticated ||
-                            savingAvatar ||
-                            currentAvatarID === null ||
-                            currentAvatarID === profile?.avatarID
-                        }
-                        onClick={handleSaveAvatar}
-                    >
-                        {savingAvatar ? "Saving..." : "Save avatar"}
-                    </button>
-                    {avatarError && <p className="settings-error" role="alert">{avatarError}</p>}
-                    {profileError && <p className="settings-error" role="alert">{profileError}</p>}
-                </section>
 
-                <section className="settings-section account-details">
-                    <h2>YOUR INFORMATION</h2>
-                    <dl>
-                        <div><dt>Name</dt><dd>{displayName}</dd></div>
-                        <div><dt>Email</dt><dd>{email}</dd></div>
-                        <div><dt>Username</dt><dd>{username}</dd></div>
-                        <div><dt>Points</dt><dd>{profile?.points ?? 0}</dd></div>
-                        <div>
-                            <dt>Your avatar</dt>
-                            <dd>
-                                {profile ? (
-                                    <img
-                                        className="current-avatar"
-                                        src={avatars[(profile?.avatarID ?? 1) - 1]?.src}
-                                        alt="Your avatar"
-                                    />
-                                ) : (
-                                    "Not selected"
-                                )}
-                            </dd>
-                        </div>
-                    </dl>
-                </section>
+                    <div className="settings-column">
+                        <section className="settings-section">
+                            <h2>APPEARANCE</h2>
+                            <div className="theme-options" role="radiogroup" aria-label="Choose a color theme">
+                                {["light", "dark"].map((option) => (
+                                    <label key={option} className={`theme-option ${theme === option ? "selected" : ""}`}>
+                                        <input
+                                            type="radio"
+                                            name="theme"
+                                            value={option}
+                                            checked={theme === option}
+                                            onChange={() => setTheme(option)}
+                                        />
+                                        {option === "light" ? "Light mode" : "Dark mode"}
+                                    </label>
+                                ))}
+                            </div>
+                        </section>
 
-                <section className="settings-section">
-                    <h2>APPEARANCE</h2>
-                    <div className="theme-options" role="radiogroup" aria-label="Choose a color theme">
-                        {["light", "dark"].map((option) => (
-                            <label key={option} className={`theme-option ${theme === option ? "selected" : ""}`}>
+                        <section className="settings-section">
+                            <h2>SOUND</h2>
+                            <label className="volume-control">
+                                Volume
                                 <input
-                                    type="radio"
-                                    name="theme"
-                                    value={option}
-                                    checked={theme === option}
-                                    onChange={() => setTheme(option)}
+                                    type="range"
+                                    min="0"
+                                    max="100"
+                                    value={Math.round(volume * 100)}
+                                    onChange={(event) => setVolume(Number(event.target.value) / 100)}
                                 />
-                                {option === "light" ? "Light mode" : "Dark mode"}
+                                <span>{Math.round(volume * 100)}%</span>
                             </label>
-                        ))}
+                        </section>
+
+                        <section className="settings-section settings-danger-zone">
+                            <h2>RESET PROGRESS</h2>
+                            <p>Delete your saved checkpoint and all previous task attempts.</p>
+                            <button
+                                className="reset-progress-button"
+                                type="button"
+                                disabled={!isAuthenticated || resettingProgress}
+                                onClick={handleResetProgress}
+                            >
+                                <img src={resetBtn} alt=""/>
+                                {resettingProgress ? "Resetting..." : ""}
+                            </button>
+                            {resetError && <p className="settings-error" role="alert">{resetError}</p>}
+                        </section>
+
+                        <section className="settings-section settings-logout-section">
+                            <h2>SIGN OUT</h2>
+                            <p>End your session and return to the main menu.</p>
+                            <AuthButton />
+                        </section>
                     </div>
-                </section>
-
-                <section className="settings-section">
-                    <h2>SOUND</h2>
-                    <label className="volume-control">
-                        Volume
-                        <input
-                            type="range"
-                            min="0"
-                            max="100"
-                            value={Math.round(volume * 100)}
-                            onChange={(event) => setVolume(Number(event.target.value) / 100)}
-                        />
-                        <span>{Math.round(volume * 100)}%</span>
-                    </label>
-                </section>
-
-                <section className="settings-section settings-danger-zone">
-                    <h2>RESET PROGRESS</h2>
-                    <p>Delete your saved checkpoint and all previous task attempts.</p>
-                    <button
-                        className="reset-progress-button"
-                        type="button"
-                        disabled={!isAuthenticated || resettingProgress}
-                        onClick={handleResetProgress}
-                    >
-                        {resettingProgress ? "Resetting..." : "Reset all progress"}
-                    </button>
-                    {resetError && <p className="settings-error" role="alert">{resetError}</p>}
-                </section>
-
-                <section className="settings-section settings-logout-section">
-                    <h2>Sign out</h2>
-                    <p>End your session and return to the main menu.</p>
-                    <AuthButton />
-                </section>
+                </div>
             </section>
         </main>
     );

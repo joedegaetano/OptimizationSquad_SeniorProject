@@ -13,6 +13,8 @@ import background1Img from "../../assets/background1.gif";
 import background2Img from "../../assets/bakground2.png";
 import catCostumeImg from "../../assets/mascot_cat_costume.png";
 import turkeyCostumeImg from "../../assets/mascot_turkey_costume.png";
+import shopBackgroundVideo from "../../assets/Scenes_Audio/Shop-Background-Audio.mp4";
+
 
 const buttonImages = {
   buy: buyBtn,
@@ -146,6 +148,9 @@ export default function Shop() {
 
     return (
         <main className="shop-page" style={backgroundStyle(activeIds.backgrounds)}>
+
+            <audio src={shopBackgroundVideo} autoPlay loop />
+            
             <div className="page-top-controls">
                 <TopRightControls onNavigate={navigate} />
             </div>
