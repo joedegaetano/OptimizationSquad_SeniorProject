@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import backBtn from "../../assets/button_back.png";
 import logoutBtn from "../../assets/button_logout.png";
 import loginBtn from "../../assets/button_login.png";
+import resetBtn from "../../assets/button_reset.png";
 import { useUserProfile } from "../../context/UserProfileContext.js";
 import { useProgress } from "../../context/ProgressContext.js";
 import TopRightControls from "../../components/TopRightControls.jsx";
@@ -47,7 +48,7 @@ export function AuthButton() {
 export default function Settings() {
     const navigate = useNavigate();
     const { user, isAuthenticated } = useAuth0();
-    const { profile, profileError, updateAvatar } = useUserProfile();
+    const { profile, profileError, updateAvatar, refreshProfile } = useUserProfile();
     const { resetProgress } = useProgress();
     const [theme, setTheme] = useState(getInitialTheme);
     const [volume, setVolume] = useState(getVolume);
@@ -108,6 +109,7 @@ export default function Settings() {
 
         try {
             await resetProgress();
+            await refreshProfile();
             localStorage.removeItem("completedTaskIndex");
             localStorage.removeItem("completedTutorials");
             localStorage.removeItem("introSeen");
@@ -129,8 +131,9 @@ export default function Settings() {
                 <img src={backBtn} alt="" width="150" />
             </button>
 
+            <div className="settings-title">USER SETTINGS</div>
+
             <section className="settings-card">
-                <h1>USER SETTINGS</h1>
 
                 <div className="settings-columns">
                     <div className="settings-column">
@@ -236,13 +239,14 @@ export default function Settings() {
                                 disabled={!isAuthenticated || resettingProgress}
                                 onClick={handleResetProgress}
                             >
-                                {resettingProgress ? "Resetting..." : "Reset all progress"}
+                                <img src={resetBtn} alt=""/>
+                                {resettingProgress ? "Resetting..." : ""}
                             </button>
                             {resetError && <p className="settings-error" role="alert">{resetError}</p>}
                         </section>
 
                         <section className="settings-section settings-logout-section">
-                            <h2>Sign out</h2>
+                            <h2>SIGN OUT</h2>
                             <p>End your session and return to the main menu.</p>
                             <AuthButton />
                         </section>
