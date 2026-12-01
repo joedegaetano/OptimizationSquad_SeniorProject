@@ -299,6 +299,8 @@ const tutorialContents = [
     transmissionId: "MC-001",
     sender: "MISSION COMMAND",
     title: "HULL BREACH RESPONSE",
+    resourceLabel: "Learn More About Conditionals in C++",
+    resourceUrl: "https://youtu.be/sd4wh8rVEV8?si=Stg82CFQAlGZoR8_",
     text: `MISSION BRIEFING
 
 The hull is losing oxygen. Your first job is to make the program choose the correct response.
@@ -345,12 +347,15 @@ Complete both missing operators in the code panel. Before you submit, consider:
 4. Which operator adds 25 to the current oxygenLevel instead of replacing it?
 
 Choose the comparison operator and the repair operator. Do not change the variable, number, or messages. The correct choices make the first branch run when oxygen is too low and increase the current oxygenLevel by 25.`,
+
   },
   {
     //Mission Command Transmission for Task 2
     transmissionId: "MC-002",
     sender: "MISSION COMMAND",
     title: "REACTOR CORE PROCEDURE",
+    resourceLabel: "Learn More About Iterations in C++",
+    resourceUrl: `https://youtu.be/Qk9A5izUERQ?si=CW7NME5YudnoWdiC`,
     text: `A while loop repeats a block of code as long as a condition is true. When the condition becomes false, the loop stops.
 
     --------------------------
@@ -369,6 +374,8 @@ Choose the comparison operator and the repair operator. Do not change the variab
     transmissionId: "MC-003",
     sender: "MISSION COMMAND",
     title: "COMMUNICATIONS PROCEDURE",
+    resourceLabel: "Learn More About Bitwise Operations in C++",
+    resourceUrl: "https://youtu.be/HoM-XrLGz-I?si=ejWV63J_gylJ0omj",
     text: `Bit wise operations allow C++ programs to manipulate individual bits (binary digits: 0 and 1) in numbers. Each bit represents part of a number's binary form.
 
     & [AND] - gives 1 if both bits are 1. EXAMPLE: 0110 & 0011 ➤ 0010
@@ -389,6 +396,8 @@ Choose the comparison operator and the repair operator. Do not change the variab
     transmissionId: "MC-004",
     sender: "MISSION COMMAND",
     title: "POWER GRID PROCEDURE",
+    resourceLabel: "Learn More About Pointers and References in C++",
+    resourceUrl: "https://youtu.be/KtlLUanV__I?si=ZSCFIxJ_iLmRqLId",
     text: `In C++, pointers and references let you access and work with existing variables in different ways.
 
     POINTERS
@@ -413,6 +422,8 @@ Choose the comparison operator and the repair operator. Do not change the variab
     transmissionId: "MC-005",
     sender: "MISSION COMMAND",
     title: "NAVIGATION PROCEDURE",
+    resourceLabel: "Learn More About Object-Oriented Programming in C++",
+    resourceUrl: "https://youtu.be/Hp19IwnBWko?si=NnMOXXp2-pZ7clNf",
     text: `Object-oriented programming (OOP) organizes code into objects that combine data and behavior. In C++, classes and structs define how objects are created.
 
     A CLASS groups variables (data) and functions (behaviors) into one blueprint. Class members are private by default.
@@ -438,6 +449,8 @@ Choose the comparison operator and the repair operator. Do not change the variab
     transmissionId: "MC-006",
     sender: "MISSION COMMAND",
     title: "FUEL SYSTEM PROCEDURE",
+    resourceLabel: "Learn More About File I/O in C++",
+    resourceUrl: "https://youtu.be/xvs0RFnl6uc?si=gK2qWjFX480yk2CM",
     text: `In C++, File I/O lets your program read data from files and write data to them. The std::stringstream tool lets you treat a string like a stream, making it easy to extract or format data.
 
     --------------------------
@@ -457,6 +470,8 @@ Choose the comparison operator and the repair operator. Do not change the variab
     transmissionId: "MC-007",
     sender: "MISSION COMMAND",
     title: "FUSE REPLACEMENT PROCEDURE",
+    resourceLabel: "Learn More About Arrays and Vectors in C++",
+    resourceUrl: "https://youtu.be/gxN4kDDT6To?si=PXn6W614_CtUaoyM",
     text: `In C++, arrays and vectors store multiple values under one variable name. They help organize informatiion such as planets, fuel supplies or spaceship crew members.
     
     An ARRAY stores a fixed number of elements of elements of the same type.
@@ -484,6 +499,8 @@ Choose the comparison operator and the repair operator. Do not change the variab
     transmissionId: "MC-008",
     sender: "MISSION COMMAND",
     title: "LIFTOFF PROCEDURE",
+    resourceLabel: "Learn More About Error Handling in C++",
+    resourceUrl: "https://youtu.be/QVSHnD2vmTQ?si=koheF3xRRIGQnfk3",
     text: `In C++, try-catch blocks help your program handle exceptions (errors that occur during execution) instead of letting an unhandled exception terminate the program.
     
     --------------------------
@@ -1990,12 +2007,28 @@ export default function Puzzle() {
                   <TutorialBody text={tutorialDisplayText} />
                   
                   {/* Allow images in the tutorial section */}
-                  {currentTutorial.image && (
+                  {/* {currentTutorial.image && (
                     <img
                       className="transmission__image"
                       src={currentTutorial.image}
                       alt="Task reference"
                     />
+                  )} */}
+                  {currentTutorial.resourceUrl && (
+                    <div className="transmission__resource">
+                      <span className="transmission__reosource-label">
+                        ADDITIONAL RESOURCE
+                      </span>
+
+                      <a
+                        href={currentTutorial.resourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="transmission__resource-link"
+                      >
+                        {currentTutorial.resourceLabel || "OPEN REOURCE ↦"}
+                      </a>
+                    </div>
                   )}
                 </div>
               </div>
